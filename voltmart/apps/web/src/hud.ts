@@ -1,5 +1,5 @@
 import { money, obstacles } from '../../../packages/shared/rules.ts'
-import type { CartView, ClientMessage, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
+import type { AgentLog, CartView, ClientMessage, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
 
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -18,9 +18,39 @@ export class Hud {
   constructor(layout: Layout, send: (m: ClientMessage) => void) {
     this.layout = layout
     this.send = send
+    document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog')!.close() })
+    for (const id of ['inspect', 'cart']) $(id).addEventListener('close', () => { this.inspected = null; document.body.append($('toasts')); $('world').focus() })
+    $('inspect-add').onclick = () => { if (this.inspected) send({ t: 'add', id: this.inspected.id, quantity: 1 }) }
+    $('reset').onclick = () => { send({ t: 'reset' }); $<HTMLDialogElement>('cart').close() }
+    $('cart-button').onclick = () => this.openCart()
+    $('mode').onclick = () => { this.switchMode(); $('world').focus() }
+  }
+
+  mode: 'human' | 'agent' = 'human'
+  focus: string | null = null
+  switchMode() { this.send({ t: 'mode', mode: this.mode === 'human' ? 'agent' : 'human' }) }
+
+  setAgent(a: AgentLog) {
+    this.mode = a.mode
+    this.focus = a.focus
+    const mine = a.mode === 'human'
+    $('mode-name').textContent = mine ? 'You are in control' : 'Agent is in control'
+    $('mode-switch').textContent = mine ? 'Hand to agent' : 'Take over'
+    $('agent').classList.toggle('active', !mine)
+    $('agent-doing').textContent = a.doing || (mine ? '' : 'Waiting for the next command')
+    const list = $('agent-log')
+    list.replaceChildren()
+    for (const line of a.log) el('li', line, list)
+  }
+
+  setStore(layout: Layout, catalog: Product[]) {
+    this.layout = layout
+    for (const id of ['inspect', 'cart']) $<HTMLDialogElement>(id).close()
+    delete $('prompt').dataset.id
+    const send = this.send
     const nav = $('directory')
     nav.replaceChildren()
-    const places = [...layout.aisles.map((a) => ({ id: a.id, name: a.name, color: a.accent, key: String(a.number) })), { id: 'register', name: 'Registers', color: '#ffcf4a', key: '5' }]
+    const places = [...layout.aisles.filter((a) => catalog.some((p) => p.aisleId === a.id)).map((a) => ({ id: a.id, name: a.name, color: a.accent, key: String(a.number) })), { id: 'register', name: 'Registers', color: '#ffcf4a', key: '5' }]
     for (const p of places) {
       const button = el('button', '', nav) as HTMLButtonElement
       button.style.setProperty('--c', p.color)
@@ -29,11 +59,6 @@ export class Hud {
       el('i', '', button); el('span', p.name, button); el('kbd', p.key, button)
       button.onclick = () => { send({ t: 'walkTo', target: p.id }); $('world').focus() }
     }
-    document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog')!.close() })
-    for (const id of ['inspect', 'cart']) $(id).addEventListener('close', () => { this.inspected = null; document.body.append($('toasts')); $('world').focus() })
-    $('inspect-add').onclick = () => { if (this.inspected) send({ t: 'add', id: this.inspected.id, quantity: 1 }) }
-    $('reset').onclick = () => { send({ t: 'reset' }); $<HTMLDialogElement>('cart').close() }
-    $('cart-button').onclick = () => this.openCart()
   }
 
   get open() { return !!document.querySelector('dialog[open]') }
@@ -49,7 +74,7 @@ export class Hud {
     this.inspected = p
     $('inspect-brand').textContent = p.brand
     $('inspect-name').textContent = p.name
-    $('inspect-rating').textContent = `Rated ${p.rating} out of 5 by ${p.reviewCount.toLocaleString()} shoppers`
+    $('inspect-rating').textContent = p.rating === null ? '' : `Rated ${p.rating} out of 5${p.reviewCount ? ` by ${p.reviewCount.toLocaleString()} shoppers` : ''}`
     $('inspect-description').textContent = p.description
     const specs = $('inspect-specs')
     specs.replaceChildren()
@@ -58,8 +83,8 @@ export class Hud {
       el('dt', words[0]!.toUpperCase() + words.slice(1), specs)
       el('dd', v, specs)
     }
-    $('inspect-price').textContent = money(p.priceCents)
-    $('inspect-stock').textContent = p.stock ? `${p.stock} in stock` : 'Out of stock'
+    $('inspect-price').textContent = money(p.priceCents, p.currency)
+    $('inspect-stock').textContent = p.stock ? (p.stockAssumed ? 'In stock' : `${p.stock} in stock`) : 'Out of stock'
     $<HTMLButtonElement>('inspect-add').disabled = !p.stock
     $<HTMLDialogElement>('inspect').showModal()
     if (p.stock) $('inspect-add').focus()
@@ -67,21 +92,21 @@ export class Hud {
 
   setCart(cart: CartView) {
     $('cart-count').textContent = `${cart.count} ${cart.count === 1 ? 'item' : 'items'}`
-    $('cart-subtotal').textContent = money(cart.subtotalCents)
+    $('cart-subtotal').textContent = money(cart.subtotalCents, cart.currency)
     const list = $('cart-lines')
     list.replaceChildren()
     if (!cart.lines.length) el('li', 'Your cart is empty. Walk up to a product and press E.', list)
     for (const line of cart.lines) {
       const li = el('li', '', list)
       el('span', line.quantity > 1 ? `${line.name} × ${line.quantity}` : line.name, li)
-      el('span', money(line.totalCents), li)
+      el('span', money(line.totalCents, cart.currency), li)
       const button = el('button', 'Remove', li)
       button.setAttribute('aria-label', `Remove one ${line.name}`)
       button.onclick = () => this.send({ t: 'remove', id: line.id, quantity: 1 })
     }
     const totals = $('cart-totals')
     totals.replaceChildren()
-    for (const [k, v] of [['Subtotal', cart.subtotalCents], ['Tax', cart.taxCents], ['Total', cart.totalCents]] as const) { el('dt', k, totals); el('dd', money(v), totals) }
+    for (const [k, v] of [['Subtotal', cart.subtotalCents], ['Tax', cart.taxCents], ['Total', cart.totalCents]] as const) { el('dt', k, totals); el('dd', money(v, cart.currency), totals) }
   }
 
   prompt(p: Product | null) {
@@ -92,7 +117,7 @@ export class Hud {
     box.replaceChildren()
     el('kbd', 'E', box)
     el('span', p.name, box)
-    el('b', p.stock ? money(p.priceCents) : 'Out of stock', box)
+    el('b', p.stock ? money(p.priceCents, p.currency) : 'Out of stock', box)
   }
 
   toast(message: string, error = false) {

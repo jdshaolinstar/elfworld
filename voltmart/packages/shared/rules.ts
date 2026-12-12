@@ -10,8 +10,20 @@ export const TAX_PERCENT = 8
 export type Point = { x: number; z: number }
 export type Box = { x0: number; x1: number; z0: number; z1: number; h: number }
 
-export const money = (cents: number) =>
-  (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+export const money = (cents: number, currency = 'USD') =>
+  (cents / 100).toLocaleString('en-US', { style: 'currency', currency })
+
+export const BOX = { w: 0.5, h: 0.56, d: 0.3 }
+/** Heights of the three shelves that hold product boxes. */
+export const BOX_SHELVES = [0.1, 0.84, 1.56]
+
+/** The shelves a boxed product fills. The first one is its main spot. */
+export function boxRows(level: number, of: number): number[] {
+  const [low, mid, high] = BOX_SHELVES as [number, number, number]
+  if (of === 1) return [mid, high, low]
+  if (of === 2) return level === 1 ? [mid, low] : [high]
+  return [[low, mid, high][level - 1]!]
+}
 
 /** Everything solid in the store, apart from the outer walls. */
 export function obstacles(l: Layout): Box[] {
@@ -34,7 +46,8 @@ export function productSpot(l: Layout, p: Product) {
   const side = p.slot.shelf.endsWith('A') ? -1 : 1
   const x = aisle.x + side * (l.shelf.offset - l.shelf.depth / 2)
   const z = l.shelf.zStart + (p.slot.bay - 0.5) * l.shelf.bayWidth
-  return { x, z, side, stand: { x: x - side * 1.2, z } }
+  const y = p.model === 'box' ? boxRows(p.slot.level, p.slot.of)[0]! + BOX.h / 2 : 1.1
+  return { x, y, z, side, stand: { x: x - side * 1.2, z } }
 }
 
 export function hits(p: Point, boxes: Box[], l: Layout, r: number): boolean {
@@ -84,7 +97,7 @@ export function cartView(cart: Map<string, number>, catalog: Map<string, Product
   const subtotalCents = lines.reduce((sum, line) => sum + line.totalCents, 0)
   const taxCents = tax(subtotalCents)
   return {
-    lines, subtotalCents, taxCents, totalCents: subtotalCents + taxCents,
+    lines, currency: catalog.values().next().value?.currency ?? 'USD', subtotalCents, taxCents, totalCents: subtotalCents + taxCents,
     count: lines.reduce((sum, line) => sum + line.quantity, 0),
   }
 }

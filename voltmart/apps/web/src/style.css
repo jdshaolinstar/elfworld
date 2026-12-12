@@ -28,11 +28,17 @@ kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 3px 6px; border-r
 
 #minimap { position: fixed; left: 20px; bottom: 20px; width: 180px; height: 180px; border-radius: 50%; border: 3px solid rgb(255 255 255 / .75); background: #171329; }
 #cart-button { position: fixed; top: 18px; right: 20px; display: flex; gap: 14px; align-items: center; background: var(--glass); font-variant-numeric: tabular-nums; }
+#agent { position: fixed; top: 74px; right: 20px; width: 270px; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; overflow: hidden; }
+#agent.active { border-color: var(--hot); }
+#mode { display: flex; justify-content: space-between; width: 100%; border: 0; border-radius: 0; padding: 10px 12px; font-weight: 600; }
+#mode:focus-visible { outline-offset: -3px; }
+#agent-doing { margin: 10px 12px; color: var(--hot); overflow-wrap: anywhere; } #agent-doing:empty, #agent-log:empty { display: none; }
+#agent-log { margin: 10px 12px; padding: 0; list-style: none; color: var(--dim); overflow-wrap: anywhere; }
 #help { position: fixed; right: 20px; bottom: 20px; font-size: 13px; color: var(--ink); background: var(--glass); padding: 8px 12px; border-radius: 8px; pointer-events: none; }
 #help kbd:not(:first-child) { margin-left: 8px; }
 #prompt { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px; display: flex; gap: 12px; align-items: center; white-space: nowrap; pointer-events: none; }
 #prompt b { color: var(--hot); }
-#toasts { position: fixed; top: 74px; right: 20px; display: grid; gap: 8px; justify-items: end; pointer-events: none; }
+#toasts { position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%); z-index: 5; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 #toasts div { background: var(--glass); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; }
 #toasts .error { background: #6d1a2c; }
 
@@ -64,6 +70,7 @@ dt { color: var(--dim); } dd { margin: 0; text-align: right; }
   #minimap { width: 120px; height: 120px; }
   #sim-label { font-size: 12px; } #cart-button span { display: none; }
   #directory { width: auto; } #directory span { display: none; }
+  #agent { width: 200px; } #agent-log { display: none; } #mode { flex-wrap: wrap; }
   #prompt { bottom: 152px; white-space: normal; width: 90vw; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { #loading { transition: none; } }

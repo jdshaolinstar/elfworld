@@ -10,14 +10,21 @@ export const Product = z.object({
   brand: z.string(),
   description: z.string(),
   priceCents: z.number().int().positive(),
-  rating: z.number().min(0).max(5),
-  reviewCount: z.number().int().nonnegative(),
+  currency: z.string().length(3).default('USD'),
+  rating: z.number().min(0).max(5).nullable(),
+  reviewCount: z.number().int().nonnegative().nullable(),
   specs: z.record(z.string(), z.union([z.string(), z.number()])),
   stock: z.number().int().nonnegative(),
+  /** True when the page did not say how many there are. */
+  stockAssumed: z.boolean().optional(),
+  image: z.string().optional(),
+  url: z.string().optional(),
   slot: z.object({
     shelf: z.string().regex(/^\d[AB]$/),
     bay: z.number().int().positive(),
     level: z.number().int().positive(),
+    /** How many products share this bay. */
+    of: z.number().int().min(1).max(3).default(1),
   }),
   model: z.string(),
   color: z.string().regex(/^#[0-9a-f]{6}$/i),
@@ -76,6 +83,7 @@ export const ClientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('add'), id: z.string().max(80), quantity: z.number().int() }),
   z.object({ t: z.literal('remove'), id: z.string().max(80), quantity: z.number().int() }),
   z.object({ t: z.literal('reset') }),
+  z.object({ t: z.literal('mode'), mode: z.enum(['human', 'agent']) }),
 ])
 export type ClientMessage = z.infer<typeof ClientMessage>
 
@@ -87,9 +95,12 @@ export type CartView = {
   subtotalCents: number
   taxCents: number
   totalCents: number
+  currency: string
 }
+export type AgentLog = { mode: 'human' | 'agent'; doing: string; log: string[]; /** The product the agent is heading to or looking at. */ focus: string | null }
 export type ServerMessage =
   | { t: 'init'; layout: Layout; catalog: Product[]; npcs: { staff: boolean }[] }
   | { t: 'state'; player: Pose; npcs: Pose[]; path: { x: number; z: number }[] }
   | { t: 'cart'; cart: CartView }
+  | ({ t: 'agent' } & AgentLog)
   | { t: 'notice'; kind: 'ok' | 'error'; code: string; message: string }

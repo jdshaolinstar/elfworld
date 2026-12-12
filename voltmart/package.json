@@ -5,9 +5,12 @@
   "scripts": {
     "dev": "node apps/game-server/main.ts",
     "test": "vitest run",
+    "mcp": "node apps/mcp-server/main.ts",
+    "stock": "node apps/game-server/stock-cli.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "@types/ws": "^8.18.2",

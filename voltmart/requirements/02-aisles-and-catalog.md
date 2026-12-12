@@ -1,5 +1,7 @@
 # 02. Aisles and catalog
 
+This is the starting stock. When the agent loads a page, its products replace these. See [file 07](07-page-data-and-auto-navigation.md).
+
 ## Aisles
 
 | Aisle | ID | Example products | Accent |

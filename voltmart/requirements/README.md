@@ -14,8 +14,9 @@ A person can watch the agent, take over the controls, and approve or deny each p
 | [04-checkout-and-1password.md](04-checkout-and-1password.md) | Cart to receipt, approval, 1Password setup, secret handling |
 | [05-architecture.md](05-architecture.md) | Processes, tech stack, folders, shared state |
 | [06-build-plan-and-acceptance.md](06-build-plan-and-acceptance.md) | Build order and the tests that decide when it is done |
+| [07-page-data-and-auto-navigation.md](07-page-data-and-auto-navigation.md) | Stocking the store from the page the agent is on, product images, one-command walking |
 
-Each requirement has an ID such as `WORLD-3`. **Must** means required for the first version. **Should** means build it after every Must works. If two files disagree, the file that owns the topic in the table above wins.
+Each requirement has an ID such as `WORLD-3`. **Must** means required for the first version. **Should** means build it after every Must works. If two files disagree, the file that owns the topic in the table above wins. File 07 was added later and wins over files 01 to 05.
 
 ## The main scenario
 
@@ -34,7 +35,7 @@ Each requirement has an ID such as `WORLD-3`. **Must** means required for the fi
 
 ## Out of scope for the first version
 
-- Real purchases, real cards, real retailers or live product feeds
+- Real purchases, real cards, real retailers (product data may come from real pages, but nothing can be bought there)
 - Streets, vehicles, weapons, combat or crime
 - Multiplayer, mobile controls, user accounts
 - Best Buy names, logos, colors or store designs, and any GTA assets. Both are references for feel only.
@@ -43,7 +44,7 @@ Each requirement has an ID such as `WORLD-3`. **Must** means required for the fi
 
 - It runs locally in a desktop browser, not in Unity or Unreal.
 - "GTA-like" means a third-person character, a free camera, a minimap and a lived-in space, with stylized graphics rather than photorealism.
-- The store has exactly four aisles, one per product type.
+- The store has exactly four aisles. Their product types can change with the page data.
 - Every purchase needs human approval by default.
 
 ## Prompt to start the coding agent

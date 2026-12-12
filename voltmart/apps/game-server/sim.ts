@@ -1,5 +1,5 @@
 import {
-  cartView, JOG, MAX_QUANTITY, obstacles, productSpot, RADIUS, REACH, resolve, WALK,
+  cartView, hits, JOG, MAX_QUANTITY, obstacles, productSpot, RADIUS, REACH, resolve, WALK,
   type Box, type Point,
 } from '../../packages/shared/rules.ts'
 import type { CartView, Layout, Pose, Product } from '../../packages/shared/schema.ts'
@@ -13,6 +13,7 @@ export class StoreError extends Error {
   }
 }
 
+export type Walk = { id: string; target: string; status: 'moving' | 'arrived' | 'blocked' | 'cancelled' }
 type Walker = Point & { heading: number; speed: number; path: Point[] }
 type Npc = Walker & { staff: boolean; pace: number; pause: number; stuck: number; face: number | null }
 
@@ -26,7 +27,10 @@ export class Sim {
   private boxes: Box[]
   private finder: PathFinder
   private input = { x: 0, z: 0, jog: false }
-  private goal: { at: Point; face: number | null } | null = null
+  private goal: { at: Point; face: number | null; pace: number; walk: Walk } | null = null
+  private walks = 0
+  /** Who is moving the shopper. The other side's movement is refused. */
+  mode: 'human' | 'agent' = 'human'
   private stuck = 0
   private retries = 0
   private random: () => number
@@ -45,7 +49,7 @@ export class Sim {
   reset() {
     this.cart.clear()
     this.input = { x: 0, z: 0, jog: false }
-    this.goal = null
+    this.stopWalk()
     this.player = { ...this.layout.spawn, heading: Math.PI, speed: 0, path: [] }
     const starts: [number, number, boolean][] = [
       [-13, -4, false], [-4, -8, false], [4, -2, false], [12, -6, false], [3, 6, false], [-11, 11.5, true], [8, 5, true],
@@ -56,6 +60,19 @@ export class Sim {
     }))
   }
 
+  /** Replaces the aisles' names and all products. The building itself stays the same. */
+  restock(layout: Layout, catalog: Product[]) {
+    this.layout = layout
+    this.catalog = new Map(catalog.map((p) => [p.id, p]))
+    this.reset()
+  }
+
+  setMode(mode: 'human' | 'agent') {
+    this.mode = mode
+    this.input = { x: 0, z: 0, jog: false }
+    this.stopWalk()
+  }
+
   setInput(x: number, z: number, jog: boolean) {
     const len = Math.max(1, Math.hypot(x, z))
     this.input = { x: x / len, z: z / len, jog }
@@ -63,12 +80,16 @@ export class Sim {
   }
 
   private stopWalk() {
+    if (this.goal) this.goal.walk.status = 'cancelled'
     this.goal = null
-    this.player.path = []
+    if (this.player) this.player.path = []
   }
 
-  /** target: an aisle id, a product id or "register" */
-  walkTo(target: string) {
+  /**
+   * Starts an automatic walk. Everything after this call is plain code in tick().
+   * target: an aisle id, a product id or "register"
+   */
+  walkTo(target: string, pace = JOG): Walk {
     const aisle = this.layout.aisles.find((a) => a.id === target)
     const product = this.catalog.get(target)
     let at: Point
@@ -84,10 +105,31 @@ export class Sim {
     } else throw new StoreError('NOT_FOUND', 'There is nowhere like that in the store.')
     const path = this.finder.find(this.player, at)
     if (!path) throw new StoreError('PATH_BLOCKED', 'There is no clear way there.')
-    this.goal = { at, face }
+    this.stopWalk()
+    this.input = { x: 0, z: 0, jog: false }
+    const walk: Walk = { id: `m${++this.walks}`, target, status: 'moving' }
+    this.goal = { at, face, pace, walk }
     this.player.path = path
     this.stuck = 0
     this.retries = 0
+    return walk
+  }
+
+  /** Products within `range` meters with nothing solid in between, nearest first. */
+  visible(range: number): { product: Product; distance: number }[] {
+    const from = this.player
+    return [...this.catalog.values()].flatMap((product) => {
+      const spot = productSpot(this.layout, product)
+      const to = { x: spot.x - spot.side * 0.1, z: spot.z }
+      const distance = Math.hypot(to.x - from.x, to.z - from.z)
+      if (distance > range) return []
+      const steps = Math.ceil(distance / 0.1)
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps
+        if (hits({ x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t }, this.boxes, this.layout, 0.02)) return []
+      }
+      return [{ product, distance }]
+    }).sort((a, b) => a.distance - b.distance)
   }
 
   distanceTo(id: string): number {
@@ -142,9 +184,10 @@ export class Sim {
       return
     }
     if (!this.goal) { p.speed = 0; return }
-    const moved = this.follow(p, JOG, dt)
+    const moved = this.follow(p, this.goal.pace, dt)
     if (!p.path.length) {
       if (this.goal.face !== null) p.heading = this.goal.face
+      this.goal.walk.status = 'arrived'
       this.goal = null
       p.speed = 0
       this.onWalkEnd(true)
@@ -155,7 +198,7 @@ export class Sim {
       this.stuck = 0
       const path = ++this.retries < 3 ? this.finder.find(p, this.goal.at) : null
       if (path) p.path = path
-      else { this.stopWalk(); p.speed = 0; this.onWalkEnd(false) }
+      else { this.goal.walk.status = 'blocked'; this.goal = null; p.path = []; p.speed = 0; this.onWalkEnd(false) }
     }
   }
 

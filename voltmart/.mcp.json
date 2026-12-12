@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "voltmart": { "command": "node", "args": ["apps/mcp-server/main.ts"] }
+  }
+}

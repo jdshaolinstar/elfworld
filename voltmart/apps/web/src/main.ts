@@ -8,8 +8,7 @@ import { obstacles, productSpot, REACH, type Box } from '../../../packages/share
 import type { ClientMessage, Layout, Pose, Product, ServerMessage } from '../../../packages/shared/schema.ts'
 import { $, Hud } from './hud.ts'
 import { Person } from './people.ts'
-import { buildModel } from './shapes.ts'
-import { buildStore } from './store.ts'
+import { buildStore, disposeStore } from './store.ts'
 
 const canvas = $<HTMLCanvasElement>('world')
 const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -49,12 +48,17 @@ let products: Product[] = []
 let boxes: Box[] = []
 let hud: Hud
 let store: ReturnType<typeof buildStore>
+let room: THREE.Group | null = null
+let stockKey = ''
 let me: Moving
 let others: Moving[] = []
 let path: { x: number; z: number }[] = []
 let stateAt = 0
 let yaw = 0
 let pitch = 0.16
+/** The camera stays behind the shopper from the start of a walk until the person looks around. */
+let follow = false
+let wasWalking = false
 
 const turnTo = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t
 
@@ -71,9 +75,15 @@ function connect() {
 function receive(m: ServerMessage) {
   if (m.t === 'init') {
     if (!layout) open(m)
+    const key = JSON.stringify([m.layout, m.catalog])
+    if (key !== stockKey) {
+      stockKey = key
+      restock(m.layout, m.catalog)
+    }
     lastInput = ''
     $('loading').classList.add('done')
   } else if (m.t === 'cart') hud.setCart(m.cart)
+  else if (m.t === 'agent') hud.setAgent(m)
   else if (m.t === 'notice') {
     if (m.code === 'ADDED') {
       me.person.reach()
@@ -91,12 +101,21 @@ function receive(m: ServerMessage) {
   }
 }
 
+function restock(next: Layout, catalog: Product[]) {
+  layout = next
+  products = catalog
+  boxes = obstacles(next)
+  if (room) { scene.remove(room); disposeStore(room) }
+  room = new THREE.Group()
+  scene.add(room)
+  store = buildStore(room, next, catalog)
+  hud.setStore(next, catalog)
+  yaw = 0
+}
+
 function open(m: Extract<ServerMessage, { t: 'init' }>) {
   layout = m.layout
-  products = m.catalog
-  boxes = obstacles(layout)
   hud = new Hud(layout, send)
-  store = buildStore(scene, layout, products)
   const add = (person: Person): Moving => {
     scene.add(person.root)
     const start: Pose = [layout!.spawn.x, layout!.spawn.z, Math.PI, 0]
@@ -123,7 +142,13 @@ addEventListener('keydown', (e) => {
   if (!layout || hud.open || e.metaKey || e.ctrlKey || e.altKey) return
   const onButton = document.activeElement instanceof HTMLButtonElement
   keys.add(e.code)
+  if (e.code === 'Tab' && !e.shiftKey && (document.activeElement === canvas || document.activeElement === document.body)) {
+    e.preventDefault()
+    if (!e.repeat) hud.switchMode()
+    return
+  }
   if (e.repeat) return
+  if (hud.mode === 'agent' && /^(Key[WASD]|Arrow)/.test(e.code)) hud.toast('The agent is in control. Press Tab to take over.')
   if (e.code === 'KeyE' && aimed) { e.preventDefault(); hud.inspect(aimed); keys.clear() }
   else if (e.code === 'KeyC') { e.preventDefault(); hud.openCart(); keys.clear() }
   else if (/^Digit[1-5]$/.test(e.code) && !onButton) send({ t: 'walkTo', target: layout.aisles[Number(e.code[5]) - 1]?.id ?? 'register' })
@@ -133,6 +158,7 @@ addEventListener('blur', () => keys.clear())
 
 let drag: { x: number; y: number; moved: number } | null = null
 const look = (dx: number, dy: number) => {
+  if (dx || dy) follow = false
   yaw -= dx * 0.0032
   pitch = Math.min(1.05, Math.max(-0.35, pitch + dy * 0.0026))
 }
@@ -164,6 +190,7 @@ function sendInput() {
   const z = +((-Math.cos(yaw) * ahead - Math.sin(yaw) * right) / len).toFixed(2)
   const msg = { t: 'input' as const, x: x || 0, z: z || 0, jog: !!on('ShiftLeft', 'ShiftRight') }
   const text = msg.x || msg.z ? JSON.stringify(msg) : 'still'
+  if (text !== 'still') follow = false
   if (text === lastInput) return
   const first = lastInput === ''
   lastInput = text
@@ -180,11 +207,20 @@ glow.add(outline)
 glow.visible = false
 scene.add(glow)
 
+/** With several products stacked in a bay, looking up or down chooses the shelf. */
+function wantedLevel(of: number) {
+  if (of === 2) return pitch > 0.12 ? 1 : 2
+  return pitch > 0.3 ? 1 : pitch > 0.02 ? 2 : 3
+}
+
 function pick() {
   const [px, pz, heading] = me.now
   let best: Product | null = null
   let bestScore = Infinity
-  for (const p of products) {
+  // While the agent shops, highlight the product it is dealing with.
+  const choices = hud.mode === 'agent' && hud.focus ? products.filter((p) => p.id === hud.focus) : products
+  for (const p of choices) {
+    if (choices === products && p.model === 'box' && p.slot.of > 1 && p.slot.level !== wantedLevel(p.slot.of)) continue
     const spot = productSpot(layout!, p)
     const dx = spot.x - px
     const dz = spot.z - pz
@@ -200,8 +236,9 @@ function pick() {
   glow.visible = !!best
   if (best) {
     const spot = productSpot(layout!, best)
-    glow.position.set(spot.x + spot.side * 0.03, 1.12, spot.z)
-    glow.scale.set(0.12, 2, layout!.shelf.bayWidth - 0.08)
+    const boxed = best.model === 'box'
+    glow.position.set(spot.x + spot.side * 0.03, boxed ? spot.y : 1.12, spot.z)
+    glow.scale.set(0.12, boxed ? 0.64 : 2, layout!.shelf.bayWidth - 0.08)
   }
 }
 
@@ -225,10 +262,11 @@ function placeCamera(dt: number) {
   camera.position.copy(focus).addScaledVector(back, reachNow)
   camera.lookAt(focus)
   me.person.root.visible = reachNow > 0.6
+  for (const o of others) o.person.root.visible = Math.hypot(o.now[0] - camera.position.x, o.now[1] - camera.position.z) > 0.9
 }
 
 // --- Product preview ---
-let preview: { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; mesh: THREE.Mesh | null; id: string } | null = null
+let preview: { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; mesh: THREE.Mesh | null; id: string; from: unknown } | null = null
 function drawPreview(time: number) {
   const p = hud.inspected
   if (!p) return
@@ -241,13 +279,14 @@ function drawPreview(time: number) {
     const light = new THREE.DirectionalLight('#fff2df', 2)
     light.position.set(2, 3, 4)
     sc.add(light)
-    preview = { renderer: r, scene: sc, camera: new THREE.PerspectiveCamera(32, 640 / 560, 0.01, 20), mesh: null, id: '' }
+    preview = { renderer: r, scene: sc, camera: new THREE.PerspectiveCamera(32, 640 / 560, 0.01, 20), mesh: null, id: '', from: null }
   }
-  if (preview.id !== p.id) {
+  if (preview.id !== p.id || preview.from !== store) {
     if (preview.mesh) { preview.scene.remove(preview.mesh); preview.mesh.geometry.dispose() }
-    const geometry = buildModel(p.model, p.color).geometry.center()
+    preview.mesh = store.sample(p)
+    preview.from = store
+    const { geometry } = preview.mesh
     geometry.computeBoundingSphere()
-    preview.mesh = new THREE.Mesh(geometry, store.goods)
     preview.scene.add(preview.mesh)
     preview.camera.position.set(0, 0.35, 1).multiplyScalar(geometry.boundingSphere!.radius * 4)
     preview.camera.lookAt(0, 0, 0)
@@ -280,7 +319,9 @@ renderer.setAnimationLoop((time) => {
     who.person.animate(dt, to[3])
   }
   // Swing the camera behind the shopper during automatic walks.
-  if (path.length && !drag) yaw = turnTo(yaw, me.now[2] + Math.PI, 1 - Math.exp(-dt * 2.2))
+  if (path.length && !wasWalking) follow = true
+  wasWalking = path.length > 0
+  if (follow) yaw = turnTo(yaw, me.now[2] + Math.PI, 1 - Math.exp(-dt * 2.2))
   store.featured.rotation.y = time / 4000
   pick()
   placeCamera(dt)

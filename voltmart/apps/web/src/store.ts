@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
-import { money, productSpot } from '../../../packages/shared/rules.ts'
+import { BOX, BOX_SHELVES, boxRows, money, productSpot } from '../../../packages/shared/rules.ts'
 import type { Layout, Product } from '../../../packages/shared/schema.ts'
 import { buildModel, Shape } from './shapes.ts'
 
@@ -26,7 +26,70 @@ function fit(c: CanvasRenderingContext2D, text: string, x: number, y: number, ma
   c.fillText(text, x, y)
 }
 
-export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
+/** A box with the product's picture on the front. Shows the name until the picture arrives. */
+function boxMaterials(p: Product, accent: string): THREE.Material[] {
+  const canvas = document.createElement('canvas')
+  canvas.width = 384
+  canvas.height = Math.round((384 * BOX.h) / BOX.w)
+  const c = canvas.getContext('2d')!
+  const map = new THREE.CanvasTexture(canvas)
+  map.colorSpace = THREE.SRGBColorSpace
+  map.anisotropy = 8
+  const band = 72
+  const space = canvas.height - band
+  const draw = (img?: HTMLImageElement) => {
+    c.fillStyle = '#ffffff'
+    c.fillRect(0, 0, canvas.width, canvas.height)
+    c.fillStyle = '#1d1830'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    if (img) {
+      const k = Math.min((canvas.width - 24) / img.naturalWidth, (space - 20) / img.naturalHeight)
+      c.drawImage(img, (canvas.width - img.naturalWidth * k) / 2, (space - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k)
+    } else {
+      const lines: string[] = ['']
+      c.font = `700 44px ${FONT}`
+      for (const word of p.name.split(' ')) {
+        const next = `${lines[lines.length - 1]} ${word}`.trim()
+        if (c.measureText(next).width > canvas.width - 40 && lines[lines.length - 1]) lines.push(word)
+        else lines[lines.length - 1] = next
+      }
+      lines.slice(0, 5).forEach((line, i, all) => fit(c, line, canvas.width / 2, space / 2 + (i - (all.length - 1) / 2) * 52, canvas.width - 40, 44))
+    }
+    c.fillStyle = accent
+    c.fillRect(0, space, canvas.width, band)
+    c.fillStyle = '#ffffff'
+    if (img) {
+      let name = p.name
+      c.font = `700 30px ${FONT}`
+      while (c.measureText(name).width > canvas.width - 24 && name.length > 4) name = `${name.replace(/…$/, '').slice(0, -1).trimEnd()}…`
+      c.fillText(name, canvas.width / 2, space + band / 2 + 2)
+    } else fit(c, p.brand, canvas.width / 2, space + band / 2 + 2, canvas.width - 30, 30)
+    map.needsUpdate = true
+  }
+  draw()
+  if (p.image) {
+    const img = new Image()
+    img.onload = () => draw(img)
+    img.src = `/api/image/${encodeURIComponent(p.id)}?v=${encodeURIComponent(p.image.slice(-60))}`
+  }
+  const side = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.6 })
+  const front = new THREE.MeshStandardMaterial({ map, roughness: 0.55 })
+  return [side, side, side, side, front, side]
+}
+
+export function disposeStore(group: THREE.Object3D) {
+  group.traverse((o) => {
+    if (o instanceof Reflector) o.dispose()
+    if (o instanceof THREE.InstancedMesh) o.dispose()
+    if (o instanceof THREE.Light) o.dispose()
+    if (!(o instanceof THREE.Mesh)) return
+    o.geometry.dispose()
+    for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) { m.map?.dispose(); m.dispose() }
+  })
+}
+
+export function buildStore(scene: THREE.Object3D, l: Layout, catalog: Product[]) {
   const W = l.width
   const D = l.depth
   const H = l.ceiling
@@ -73,8 +136,8 @@ export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
   for (let z = -13; z <= 13; z += 5.2) b.box(W, 0.16, 0.12, '#3b3657', [0, H - 0.5, z])
   for (const x of [-16, -8, 0, 8, 16]) b.cyl(0.13, 0.13, D, '#4b4568', [x, H - 0.3, 0], [Math.PI / 2, 0, 0])
 
-  const tall = new Set(catalog.filter((p) => buildModel(p.model, p.color).rows === 'floor').map((p) => `${p.slot.shelf}/${p.slot.bay}`))
-  const wide = new Set(catalog.filter((p) => buildModel(p.model, p.color).rows === 'tall').map((p) => `${p.slot.shelf}/${p.slot.bay}`))
+  const bays = new Map(catalog.map((p) => [`${p.slot.shelf}/${p.slot.bay}`, p.model === 'box' ? 'box' : buildModel(p.model, p.color).rows]))
+  const boards: Record<string, number[]> = { floor: [], tall: [0.75], short: [0.55, 1.05, 1.55], box: BOX_SHELVES.slice(1).map((y) => y - 0.02) }
   for (const a of l.aisles) {
     const accent = a.accent
     for (const side of [-1, 1]) {
@@ -89,7 +152,7 @@ export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
       for (let i = 0; i <= s.bays; i++) b.box(s.depth, s.height, 0.05, '#393158', [cx, s.height / 2, s.zStart + i * s.bayWidth])
       for (let i = 0; i < s.bays; i++) {
         const key = `${a.number}${side < 0 ? 'A' : 'B'}/${i + 1}`
-        const heights = tall.has(key) ? [] : wide.has(key) ? [0.75] : [0.55, 1.05, 1.55]
+        const heights: number[] = boards[bays.get(key) ?? 'short']
         for (const y of heights) b.box(s.depth - 0.06, 0.03, s.bayWidth - 0.05, '#d9d5e4', [cx, y, s.zStart + (i + 0.5) * s.bayWidth])
       }
       // End cap
@@ -99,7 +162,7 @@ export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
         c.fillStyle = '#ffffff'
         c.textAlign = 'center'
         fit(c, String(a.number), w / 2, h * 0.36, w, 230, 800, 'italic')
-        a.name.split(' ').forEach((word, i) => fit(c, word, w / 2, h * 0.73 + i * 44, w * 0.95, 40))
+        a.name.split(' ').slice(0, 5).forEach((word, i) => fit(c, word, w / 2, h * 0.66 + i * 40, w * 0.95, 38))
       })
       cap.position.set(cx, 1.75, shelfEnd + 0.14)
       scene.add(cap)
@@ -192,10 +255,62 @@ export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
   // Products
   const spots = new Map<string, THREE.Vector3>()
   const dummy = new THREE.Object3D()
+  const boxGeometry = new THREE.BoxGeometry(BOX.w, BOX.h, BOX.d).translate(0, BOX.h / 2, 0)
+  const accentOf = (p: Product) => l.aisles.find((a) => a.id === p.aisleId)!.accent
+  const boxes = new Map<string, THREE.Material[]>()
   for (const p of catalog) {
-    const model = buildModel(p.model, p.color)
     const spot = productSpot(l, p)
     const turn = (-spot.side * Math.PI) / 2
+    if (p.model === 'box') {
+      const materials = boxMaterials(p, accentOf(p))
+      boxes.set(p.id, materials)
+      const rows = boxRows(p.slot.level, p.slot.of)
+      if (p.stock) {
+        const mesh = new THREE.InstancedMesh(boxGeometry, materials, rows.length * 4)
+        mesh.castShadow = mesh.receiveShadow = true
+        rows.forEach((y, r) => {
+          for (let k = 0; k < 4; k++) {
+            dummy.position.set(spot.x + spot.side * (BOX.d / 2 + 0.06), y, spot.z + (k - 1.5) * 0.565)
+            dummy.rotation.set(0, turn, 0)
+            dummy.updateMatrix()
+            mesh.setMatrixAt(r * 4 + k, dummy.matrix)
+          }
+        })
+        mesh.computeBoundingSphere()
+        scene.add(mesh)
+      }
+      rows.forEach((y) => {
+        const strip = sign(2.3, 0.15, 1024, (c, w, h) => {
+          c.fillStyle = p.stock ? '#fffdf6' : '#4b4660'
+          c.fillRect(0, 0, w, h)
+          c.fillStyle = p.stock ? '#1d1830' : '#e5e1f2'
+          c.textAlign = 'right'
+          const price = p.stock ? money(p.priceCents, p.currency) : 'Out of stock'
+          fit(c, price, w - 20, h * 0.54, 330, 54, 800)
+          const room = w - c.measureText(price).width - 70
+          c.textAlign = 'left'
+          fit(c, p.name, 20, h * 0.54, room, 42)
+        })
+        strip.position.set(spot.x - spot.side * 0.015, y - 0.055, spot.z)
+        strip.rotation.y = turn
+        scene.add(strip)
+      })
+      if (p.slot.level === 1) {
+        const header = sign(2.1, 0.3, 768, (c, w, h) => {
+          c.fillStyle = accentOf(p)
+          c.fillRect(0, 0, w, h)
+          c.fillStyle = '#ffffff'
+          c.textAlign = 'center'
+          fit(c, p.subcategory, w / 2, h * 0.54, w - 40, 64, 800)
+        })
+        header.position.set(spot.x - spot.side * 0.025, 2.37, spot.z)
+        header.rotation.y = turn
+        scene.add(header)
+      }
+      spots.set(p.id, new THREE.Vector3(spot.x, spot.y, spot.z))
+      continue
+    }
+    const model = buildModel(p.model, p.color)
     const rows = model.rows === 'floor' ? [0.1] : model.rows === 'tall' ? [0.77] : [0.1, 0.565, 1.065, 1.565].filter((y) => y + model.h < 2.12)
     const across = Math.max(1, Math.floor((s.bayWidth - 0.12) / model.w))
     const deep = model.rows === 'short' ? Math.max(1, Math.min(2, Math.floor(1 / model.d))) : 1
@@ -224,9 +339,9 @@ export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
       c.textAlign = 'left'
       fit(c, p.name, 20, h * 0.34, w - 250, 42)
       c.font = `500 28px ${FONT}`
-      c.fillText(p.stock === 0 ? 'Out of stock' : p.stock === 1 ? 'Last one' : `${p.rating} out of 5`, 20, h * 0.75)
+      c.fillText(p.stock === 0 ? 'Out of stock' : p.stock === 1 ? 'Last one' : p.rating === null ? '' : `${p.rating} out of 5`, 20, h * 0.75)
       c.textAlign = 'right'
-      fit(c, money(p.priceCents), w - 20, h * 0.54, 205, 62, 800)
+      fit(c, money(p.priceCents, p.currency), w - 20, h * 0.54, 205, 62, 800)
     })
     tag.position.set(spot.x - spot.side * 0.025, 2.32, spot.z)
     tag.rotation.y = turn
@@ -236,10 +351,13 @@ export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
 
   // One product from each aisle turns slowly on the featured display.
   const featured = new THREE.Group()
-  ;['console', 'coffee', 'laptop', 'lamp'].forEach((kind, i) => {
-    const p = catalog.find((q) => q.model === kind)
+  const stars = ['console', 'coffee', 'laptop', 'lamp'].map((kind, i) => {
+    const local = catalog.filter((q) => q.aisleId === l.aisles[i]?.id && q.stock)
+    return catalog.find((q) => q.model === kind) ?? local.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
+  })
+  stars.forEach((p, i) => {
     if (!p) return
-    const m = new THREE.Mesh(buildModel(p.model, p.color).geometry, goods)
+    const m = p.model === 'box' ? new THREE.Mesh(boxGeometry, boxes.get(p.id)!) : new THREE.Mesh(buildModel(p.model, p.color).geometry, goods)
     const a = (i / 4) * Math.PI * 2
     m.position.set(Math.sin(a) * 0.75, 0, Math.cos(a) * 0.75)
     m.rotation.y = a
@@ -267,10 +385,13 @@ export function buildStore(scene: THREE.Scene, l: Layout, catalog: Product[]) {
   sun.position.set(0, 3.2, D / 2 - 1)
   scene.add(sun)
 
-  return { spots, featured, goods }
+  /** A single copy of a product, for the inspect panel. */
+  const sample = (p: Product) =>
+    p.model === 'box' ? new THREE.Mesh(boxGeometry.clone().center(), boxes.get(p.id)!) : new THREE.Mesh(buildModel(p.model, p.color).geometry.center(), goods)
+  return { spots, featured, sample }
 }
 
-function buildOutside(scene: THREE.Scene, front: number) {
+function buildOutside(scene: THREE.Object3D, front: number) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 20), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
