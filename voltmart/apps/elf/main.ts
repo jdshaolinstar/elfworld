@@ -135,7 +135,7 @@ async function main() {
       try { input = JSON.parse(fn.arguments || '{}') } catch { /* the store will reject it */ }
       const out = await callStore(door, fn.name, input)
       const line = SHOW[fn.name]?.(input, out.ok ? out.result : null)
-      if (line) console.log(`  ${out.ok ? '·' : '✕'} ${line}${out.ok ? '' : ` — ${out.error.code}`}`)
+      if (line) console.log(`  ${out.ok ? '·' : '✕'} ${line}${out.ok ? '' : `: ${out.error.code}`}`)
       messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(out.ok ? out.result : out.error) })
     }
   }

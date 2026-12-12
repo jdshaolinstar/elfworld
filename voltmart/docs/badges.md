@@ -44,7 +44,7 @@ An agent that pushes anyway gets:
 | Attempt | Result |
 | --- | --- |
 | First `walk_to` a locked aisle | `NOT_AUTHORIZED` |
-| Second attempt | `EJECTED` — security walks it to the front of the store |
+| Second attempt | `EJECTED`, security walks it to the front of the store |
 | `inspect_product` or `add_to_cart` reaching in from outside | Refused the same way |
 
 Every refusal is visible: the aisle stays dark, and the HUD logs it.
