@@ -1,9 +1,9 @@
-# 🎁 Elfworld — Santa's Secret Shopper
+# 🎁 Elfworld: Santa's Secret Shopper
 
 **A 3D store where Grok does the shopping, a person approves the spending, and 1Password decides which doors open.**
 
-Built at [Santa's Agenthon](https://luma.com/1password-hra2) — 1Password × Grok Bot, December 12 2026, San Francisco.
-Mission: **The Gift Whisperer** — find the perfect gift for everyone on the list, within budget.
+Built at [Santa's Agenthon](https://luma.com/1password-hra2). 1Password × Grok Bot, December 12 2026, San Francisco.
+Mission: **The Gift Whisperer**, find the perfect gift for everyone on the list, within budget.
 
 ![Santa's list filling in as the elf shops](docs/images/santas-list.png)
 
@@ -63,7 +63,7 @@ token, and it replies with aisle IDs and nothing else. Switch elves in the HUD a
 lights move.
 
 The store re-asks every two seconds, so **revoking access in 1Password closes the aisle
-while you watch** — no restart, no code change.
+while you watch**, with no restart and no code change.
 
 An agent that tries anyway gets `NOT_AUTHORIZED`, and on a second attempt security walks
 it to the front of the store.
@@ -122,7 +122,7 @@ op run --environment <environmentID> -- npm run elf "Presents for Mum, Dad and m
 
 Approve the purchase at http://127.0.0.1:5174 with the code printed in the store's terminal.
 
-Without `op run`, set `XAI_API_KEY` (or `FAL_KEY`) yourself — but the whole point is that
+Without `op run`, set `XAI_API_KEY` (or `FAL_KEY`) yourself, but the whole point is that
 you do not have to.
 
 ## How it is put together
