@@ -46,3 +46,9 @@ scratch/
 
 # --- Private notes ---
 .docs-private/
+
+# Any env file variant (.env-base, .env-local, env.txt ...)
+.env*
+env.txt
+*.env
+!.env.example

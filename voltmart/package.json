@@ -9,13 +9,15 @@
     "test": "vitest run",
     "mcp": "node apps/mcp-server/main.ts",
     "stock": "node apps/game-server/stock-cli.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "elf": "node --disable-warning=ExperimentalWarning apps/elf/main.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "@types/ws": "^8.18.2",
+    "openai": "^7.74.0",
     "three": "^0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
