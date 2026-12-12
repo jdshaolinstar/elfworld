@@ -1,56 +1,135 @@
 # 🎁 Elfworld — Santa's Secret Shopper
 
-**The Gift Whisperer:** find the perfect gift for everyone on the list, within budget.
+**A 3D store where Grok does the shopping, a person approves the spending, and 1Password decides which doors open.**
 
-Built at [Santa's Agenthon](https://www.1password.dev) — 1Password × Grok Bot, December 12 2026, Humanmade, San Francisco.
+Built at [Santa's Agenthon](https://luma.com/1password-hra2) — 1Password × Grok Bot, December 12 2026, San Francisco.
+Mission: **The Gift Whisperer** — find the perfect gift for everyone on the list, within budget.
+
+![Santa's list filling in as the elf shops](docs/images/santas-list.png)
 
 ---
 
-## The mission
+## The idea
 
-A snowstorm knocked Santa's workshop offline and the gift list is a mess. Elfworld is an
-agent that takes a list of people — each with their quirks, constraints and a budget — and
-figures out what to actually buy them.
+Most agent demos put a secret in a vault and read it back out. We wanted to see the
+security, not take it on trust. So Elfworld turns 1Password into something you can
+**watch**:
 
-One agent. One job. Shown live.
+- **An aisle the elf has no credential for is dark**, barriered and marked NO BADGE.
+  The lights are a live reading of what 1Password will let that elf do, not decoration.
+- **The card is never in the agent's reach.** A separate broker reads it from 1Password
+  only after a person clicks Approve, pays a mock gateway, and hands back a receipt
+  showing four digits.
+- **Every run counts the leaks.** The elf scans the whole conversation it had with Grok
+  for anything shaped like a key or a card number. It prints the number. It is 0.
 
-## Status
+## What happens in a run
 
-🚧 Scaffolding in progress. Repo is set up; stack lands next.
+```text
+🎅 Santa's elf is on the job: "Mum loves her morning coffee and crosswords,
+   Dad is always losing his headphones, and my sister streams games."
+🧠 Thinking with grok-4.7
+🔐 Payment details stay in 1Password. The elf never sees them.
 
-## Getting started
+  · Checking the list and the budget
+  · Walking to office-supplies
+  · Putting of-pens-01 in the cart
+  · Writing on Santa's list: of-pens-01 for Mum
+  ...
+  · At the register, asking to buy
+  · Waiting for a person to approve
 
-```bash
-git clone https://github.com/jdshaolinstar/elfworld.git
-cd elfworld
-cp .env.example .env   # then fill it in
+🎁 All three presents are wrapped and paid for.
+   - Mum gets Glide Gel Pens and a Halo LED desk lamp. The coffee-maker aisle was
+     closed to my badge, so I could not pick up a coffee gift.
+   - Dad gets Hush Lite wireless headphones.
+   - Your sister gets an Echo 7 gaming headset plus a $100 Novaplay gift card.
+   Total: $371.49, under the $400 budget. Visa ending 4242, receipt VM-1002.
+
+🔒 Secret values Grok saw: 0
 ```
 
-Secrets go in `.env` (gitignored) or, better, in 1Password — see below.
+Grok noticed the locked aisle and said so, unprompted. Nobody wrote that line.
 
-## Secrets
+## Three things to look at
 
-This is a 1Password hackathon, so we do this properly:
+### 1. The lights are the permission model
 
-- **Never** commit a real key. `.env`, `*.pem`, `*.key` and friends are gitignored.
-- Prefer 1Password secret references (`op://vault/item/field`) over raw values.
-- Load them at runtime with `op run -- <command>` or the 1Password SDK with a
-  service-account token.
+![An aisle the badge does not open](docs/images/locked-aisle.png)
 
-`.env.example` lists every variable the project needs, with empty values.
+Each elf carries a badge: a set of aisles, each gated by one 1Password secret reference.
+The **broker** answers "may this elf enter?", because it is the only process holding the
+token, and it replies with aisle IDs and nothing else. Switch elves in the HUD and the
+lights move.
 
-## Team
+The store re-asks every two seconds, so **revoking access in 1Password closes the aisle
+while you watch** — no restart, no code change.
 
-- [@jdshaolinstar](https://github.com/jdshaolinstar)
-- _teammate — add yourself here_
+An agent that tries anyway gets `NOT_AUTHORIZED`, and on a second attempt security walks
+it to the front of the store.
 
-## Working agreement
+See [docs/badges.md](voltmart/docs/badges.md).
 
-- `main` stays demo-able at all times. If `main` is broken 20 minutes before demos, we lose.
-- Branch per feature: `feat/<thing>`, `fix/<thing>`. Open a PR, don't push to `main` directly.
-- Commit early, commit often — a hackathon repo is a save file.
+### 2. The human holds the card
 
-## Links
+![Approving a purchase](docs/images/approval.png)
 
-- [1Password developer docs](https://www.1password.dev)
-- [Agenthon Slack](https://1password-devs.slack.com/archives/C0CS333PKGR)
+The agent can ask to buy. It cannot buy. The approval page runs on its own origin behind
+a one-time code, shows the basket and the agent's own reason, and only then does the
+broker read the card, use it once, and forget it.
+
+### 3. The elf shops for everyone at once
+
+One wish can name several people. The elf plans a share of the budget for each, works
+through the list, and writes on Santa's list who every present is for. If the money will
+not stretch, it says who it could not shop for rather than going over.
+
+## Run it
+
+Needs Node 24+.
+
+```bash
+cd voltmart
+npm install
+BROKER_CONFIG=config/broker.badges.json npm run dev
+```
+
+Open http://localhost:5173, set a goal and budget, press **Tab** to hand over control,
+then in another terminal:
+
+```bash
+op run --environment <environmentID> -- npm run elf "Presents for Mum, Dad and my sister"
+```
+
+Approve the purchase at http://127.0.0.1:5174 with the code printed in the store's terminal.
+
+Without `op run`, set `XAI_API_KEY` (or `FAL_KEY`) yourself — but the whole point is that
+you do not have to.
+
+## How it is put together
+
+| Piece | What it does |
+| --- | --- |
+| `voltmart/apps/web` | The 3D store: three.js, a character you can walk, aisles, a minimap and the HUD |
+| `voltmart/apps/game-server` | The simulation, the agent tools, and who may enter where |
+| `voltmart/apps/broker` | The only process that touches 1Password. Reads the card after approval, answers badge questions |
+| `voltmart/apps/elf` | Grok's shopping loop and the leak scanner |
+| `voltmart/apps/mcp-server` | The same tools over MCP, so Claude Code or any MCP client can shop too |
+
+**The security line:** the browser, the game server, the MCP server and the model all run
+without the 1Password token. Only the broker has it, and the only things it ever returns
+are a receipt with four digits and a list of aisle IDs. A test asserts that no `op://`
+reference ever leaves it.
+
+74 tests. `npm test` and `npm run typecheck` in `voltmart/`.
+
+## Credits
+
+Built by [@jdshaolinstar](https://github.com/jdshaolinstar) and
+[@migueltillisjr](https://github.com/migueltillisjr).
+
+The [Agenthon starter project](starter/) is vendored under `starter/` for reference
+(MIT, by [tony-workbench](https://github.com/tony-workbench/santa-shopping-elf)). It is
+not part of the build.
+
+Nothing here spends real money. Published test card numbers only.
