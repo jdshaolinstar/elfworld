@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Broker } from '../apps/broker/broker.ts'
+import { Access } from '../apps/broker/access.ts'
 import { serve } from '../apps/broker/http.ts'
+
+/** No badges configured, so every aisle is open. */
+const openAccess = () => new Access({ secretProvider: 'fake', fakeOutcome: 'approve', autoApproveUnderCents: 0 }, { name: 'fake', readCard: () => Promise.reject(), canRead: async () => true })
 
 const script = readFileSync(new URL('../apps/broker/page/page.js', import.meta.url), 'utf8')
 const quote = { id: 'c-00000000000000aa', items: [{ name: 'Mug', quantity: 1, totalCents: 1000 }], subtotalCents: 1000, taxCents: 80, totalCents: 1080, currency: 'USD', reason: '', by: 'agent', expiresAt: 60_000 }
@@ -41,8 +45,8 @@ describe('going back to the store', () => {
     expect(await press('approve', '?from=store&back=https://evil.example&store=https://evil.example', paid)).toBe(back)
   })
   it('always links to the store', async () => {
-    const broker = new Broker(':memory:', { name: 'fake', readCard: () => Promise.reject() })
-    const { server, url } = await serve(broker, 0, 'key', () => {}, 'http://localhost:6000/')
+    const broker = new Broker(':memory:', { name: 'fake', readCard: () => Promise.reject(), canRead: async () => true })
+    const { server, url } = await serve(broker, openAccess(), 0, 'key', () => {}, 'http://localhost:6000/')
     expect(await (await fetch(url)).text()).toContain('<a id="back" href="http://localhost:6000/">Back to the store</a>')
     server.close()
     broker.close()

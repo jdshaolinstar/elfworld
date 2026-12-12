@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Broker } from '../apps/broker/broker.ts'
 import { charge } from '../apps/broker/gateway.ts'
+import { Access } from '../apps/broker/access.ts'
 import { serve } from '../apps/broker/http.ts'
 import { Config, createProvider, SecretError, type SecretProvider } from '../apps/broker/secrets.ts'
 import { AgentApi } from '../apps/game-server/agent.ts'
@@ -28,13 +29,15 @@ let sim: Sim
 let shop: Checkouts
 let agent: AgentApi
 
-const provider: SecretProvider = { name: 'fake', readCard: () => { reads++; return readCard() } }
+const provider: SecretProvider = { name: 'fake', readCard: () => { reads++; return readCard() }, canRead: async () => true }
 const openBroker = () => new Broker(join(dir, 'broker.db'), provider, { now: () => clock, log: logger(join(dir, 'broker.log')) })
 const link: BrokerLink = {
   async health() { if (down) throw new BrokerDown() },
   async submit(q) { if (down) throw new BrokerDown(); try { return broker.submit(q) } catch (e) { throw new BrokerRefused((e as Error).message) } },
   async get(id) { if (down) throw new BrokerDown(); return broker.get(id) },
   async cancel(id) { if (down) throw new BrokerDown(); return broker.cancel(id) },
+  async badge(elfId) { if (down) throw new BrokerDown(); return { elfId, name: elfId, allowed: [], known: false } },
+  async roster() { if (down) throw new BrokerDown(); return { unrestricted: true, elves: [] } },
 }
 function openShop() {
   let seed = 7
@@ -272,7 +275,7 @@ describe('secrets', () => {
     await fill()
     await ask()
     const { quote } = broker.pending()!
-    const real = new Broker(':memory:', { name: '1password', readCard: async () => card }, { now: () => clock })
+    const real = new Broker(':memory:', { name: '1password', readCard: async () => card, canRead: async () => true }, { now: () => clock })
     expect(() => real.submit({ ...quote, testMode: true })).toThrow(/Test mode/)
   })
 })
@@ -282,7 +285,7 @@ describe('the two doors', () => {
     await fill()
     await ask()
     let code = ''
-    const { server, url } = await serve(broker, 0, 'store-key', (c) => { code = c })
+    const { server, url } = await serve(broker, new Access({ secretProvider: 'fake', fakeOutcome: 'approve', autoApproveUnderCents: 0 }, provider), 0, 'store-key', (c) => { code = c })
     try {
       const file = join(dir, 'key.json')
       writeFileSync(file, JSON.stringify({ url, key: 'store-key' }))

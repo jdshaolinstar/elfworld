@@ -7,11 +7,17 @@ export class BrokerDown extends Error {}
 /** The broker answered no. Nothing will be charged. */
 export class BrokerRefused extends Error {}
 
+/** Aisle IDs only. The game server never learns what gates an aisle, just whether it opens. */
+export type Badge = { elfId: string; name: string; allowed: string[]; known: boolean }
+export type Roster = { unrestricted: boolean; elves: { elfId: string; name: string }[] }
+
 export interface BrokerLink {
   health(): Promise<void>
   submit(q: Quote): Promise<Outcome>
   get(id: string): Promise<Outcome | null>
   cancel(id: string): Promise<Outcome | null>
+  badge(elfId: string): Promise<Badge>
+  roster(): Promise<Roster>
 }
 
 export class HttpBroker implements BrokerLink {
@@ -43,4 +49,6 @@ export class HttpBroker implements BrokerLink {
   async submit(q: Quote) { return Outcome.parse(await this.call('POST', 'quotes', q)) }
   async get(id: string) { return Outcome.nullable().parse(await this.call('GET', `quotes/${id}`)) }
   async cancel(id: string) { return Outcome.nullable().parse(await this.call('POST', `quotes/${id}/cancel`)) }
+  async badge(elfId: string) { return (await this.call('GET', `access/${encodeURIComponent(elfId)}`)) as Badge }
+  async roster() { return (await this.call('GET', 'roster')) as Roster }
 }

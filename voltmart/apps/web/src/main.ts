@@ -10,7 +10,7 @@ import type { ClientMessage, Layout, Pose, Product, ServerMessage } from '../../
 import { $, Hud } from './hud.ts'
 import { Person } from './people.ts'
 import { Sound } from './sound.ts'
-import { buildStore, disposeStore } from './store.ts'
+import { buildStore, disposeStore, setAisleOpen } from './store.ts'
 
 const canvas = $<HTMLCanvasElement>('world')
 const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -86,6 +86,10 @@ function receive(m: ServerMessage) {
     }
     lastInput = ''
     $('loading').classList.add('done')
+  } else if (m.t === 'access') {
+    access = m
+    applyAccess()
+    hud.setAccess(m)
   } else if (m.t === 'cart') hud.setCart(m.cart)
   else if (m.t === 'agent') hud.setAgent(m)
   else if (m.t === 'goal') hud.setGoal(m)
@@ -115,6 +119,17 @@ function receive(m: ServerMessage) {
   }
 }
 
+/** The last word from the store on which aisles the elf may enter. */
+let access: Extract<ServerMessage, { t: 'access' }> | null = null
+
+/** Lights follow the badge. A rebuilt store re-applies whatever we were last told. */
+function applyAccess() {
+  if (!store || !layout) return
+  for (const a of layout.aisles) {
+    setAisleOpen(store.aisles, a.id, !access || access.unrestricted || access.allowed.includes(a.id))
+  }
+}
+
 function restock(next: Layout, catalog: Product[]) {
   // Selling something changes only the stock, so leave the camera where it is.
   const sameStore = products.length === catalog.length && products.every((p, i) => p.id === catalog[i]!.id)
@@ -125,6 +140,7 @@ function restock(next: Layout, catalog: Product[]) {
   room = new THREE.Group()
   scene.add(room)
   store = buildStore(room, next, catalog)
+  applyAccess()
   hud.setStore(next, catalog)
   if (!sameStore) yaw = 0
 }

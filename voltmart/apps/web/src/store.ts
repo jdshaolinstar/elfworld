@@ -89,6 +89,39 @@ export function disposeStore(group: THREE.Object3D) {
   })
 }
 
+/** The pieces of an aisle whose lights can be turned off when a badge does not open it. */
+export type AisleParts = Map<string, {
+  light: THREE.PointLight
+  stripe: THREE.Mesh
+  boards: THREE.Mesh[]
+  caps: THREE.Mesh[]
+  accent: string
+  /** Darkness filling the aisle when it is closed to this elf. */
+  shade: THREE.Mesh
+  /** The barrier across its mouth. */
+  barrier: THREE.Group
+}>
+
+const DARK = new THREE.Color('#2a2740')
+
+/**
+ * Turns an aisle's lights off when the elf's badge does not open it, and on again
+ * when it does. Nothing here decides access: it only shows what the store was told.
+ */
+export function setAisleOpen(aisles: AisleParts, aisleId: string, open: boolean) {
+  const parts = aisles.get(aisleId)
+  if (!parts) return
+  parts.light.intensity = open ? 38 : 0
+  parts.light.color.set(open ? parts.accent : '#6c7a99')
+  const stripe = parts.stripe.material as THREE.MeshStandardMaterial
+  stripe.color.set(open ? parts.accent : DARK)
+  stripe.opacity = open ? 0.4 : 0.3
+  const glow = open ? 1 : 0.22
+  for (const m of [...parts.boards, ...parts.caps]) (m.material as THREE.MeshBasicMaterial).color.setScalar(glow)
+  parts.shade.visible = !open
+  parts.barrier.visible = !open
+}
+
 export function buildStore(scene: THREE.Object3D, l: Layout, catalog: Product[]) {
   const W = l.width
   const D = l.depth
@@ -138,8 +171,11 @@ export function buildStore(scene: THREE.Object3D, l: Layout, catalog: Product[])
 
   const bays = new Map(catalog.map((p) => [`${p.slot.shelf}/${p.slot.bay}`, p.model === 'box' ? 'box' : buildModel(p.model, p.color).rows]))
   const boards: Record<string, number[]> = { floor: [], tall: [0.75], short: [0.55, 1.05, 1.55], box: BOX_SHELVES.slice(1).map((y) => y - 0.02) }
+  const aisles: AisleParts = new Map()
   for (const a of l.aisles) {
     const accent = a.accent
+    const signBoards: THREE.Mesh[] = []
+    const caps: THREE.Mesh[] = []
     for (const side of [-1, 1]) {
       const cx = a.x + side * s.offset
       const back = cx + (side * s.depth) / 2
@@ -166,6 +202,7 @@ export function buildStore(scene: THREE.Object3D, l: Layout, catalog: Product[])
       })
       cap.position.set(cx, 1.75, shelfEnd + 0.14)
       scene.add(cap)
+      caps.push(cap)
     }
     const stripe = new THREE.Mesh(new THREE.PlaneGeometry(1.5, shelfLength + 1), new THREE.MeshStandardMaterial({ color: accent, roughness: 0.6, transparent: true, opacity: 0.4 }))
     stripe.rotation.x = -Math.PI / 2
@@ -188,11 +225,51 @@ export function buildStore(scene: THREE.Object3D, l: Layout, catalog: Product[])
       board.position.set(a.x, 4.15, z)
       board.rotation.y = turn
       scene.add(board)
+      signBoards.push(board)
     }
     for (const x of [-1.9, 1.9]) b.box(0.02, 1.3, 0.02, '#8b86a5', [a.x + x, 5.3, shelfEnd + 0.07])
     const light = new THREE.PointLight(accent, 38, 13, 1.7)
     light.position.set(a.x, 4.6, s.zStart + shelfLength * 0.45)
     scene.add(light)
+    // Darkness that fills the aisle when the badge does not open it.
+    const shade = new THREE.Mesh(
+      new THREE.BoxGeometry(s.offset * 2 + s.depth, 3.4, shelfLength + 0.8),
+      new THREE.MeshBasicMaterial({ color: '#05030f', transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }),
+    )
+    shade.position.set(a.x, 1.7, s.zStart + shelfLength / 2)
+    shade.renderOrder = 2
+    shade.visible = false
+    scene.add(shade)
+
+    // A barrier across the mouth of the aisle, so the closure reads from a distance.
+    const barrier = new THREE.Group()
+    const tape = new THREE.Mesh(
+      new THREE.BoxGeometry(s.offset * 2, 0.12, 0.06),
+      new THREE.MeshStandardMaterial({ color: '#d8343f', emissive: '#541016', roughness: 0.5 }),
+    )
+    tape.position.set(a.x, 1.02, shelfEnd + 0.5)
+    barrier.add(tape)
+    for (const dx of [-s.offset, s.offset]) {
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.06, 1.05, 10),
+        new THREE.MeshStandardMaterial({ color: '#1d1930', roughness: 0.6 }),
+      )
+      post.position.set(a.x + dx, 0.52, shelfEnd + 0.5)
+      barrier.add(post)
+    }
+    const closed = sign(2.6, 0.72, 512, (c, w, h) => {
+      c.fillStyle = '#d8343f'
+      c.fillRect(0, 0, w, h)
+      c.fillStyle = '#ffffff'
+      c.textAlign = 'center'
+      fit(c, 'NO BADGE', w / 2, h * 0.64, w * 0.9, 76, 800)
+    }, 1.2)
+    closed.position.set(a.x, 1.75, shelfEnd + 0.52)
+    barrier.add(closed)
+    barrier.visible = false
+    scene.add(barrier)
+
+    aisles.set(a.id, { light, stripe, boards: signBoards, accent, caps, shade, barrier })
   }
 
   // Registers
@@ -388,7 +465,7 @@ export function buildStore(scene: THREE.Object3D, l: Layout, catalog: Product[])
   /** A single copy of a product, for the inspect panel. */
   const sample = (p: Product) =>
     p.model === 'box' ? new THREE.Mesh(boxGeometry.clone().center(), boxes.get(p.id)!) : new THREE.Mesh(buildModel(p.model, p.color).geometry.center(), goods)
-  return { spots, featured, sample }
+  return { spots, featured, sample, aisles }
 }
 
 function buildOutside(scene: THREE.Object3D, front: number) {

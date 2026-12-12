@@ -1,0 +1,27 @@
+{
+  "secretProvider": "fake",
+  "fakeOutcome": "approve",
+  "autoApproveUnderCents": 0,
+  "badges": {
+    "elf-pip": {
+      "name": "Pip",
+      "access": {
+        "electronics": "fake://pip/electronics",
+        "video-games": "fake://pip/video-games"
+      }
+    },
+    "elf-nim": {
+      "name": "Nim",
+      "access": {
+        "appliances": "fake://nim/appliances",
+        "office-supplies": "fake://nim/office-supplies"
+      }
+    },
+    "elf-bramble": {
+      "name": "Bramble",
+      "access": {
+        "office-supplies": "fake://bramble/office-supplies"
+      }
+    }
+  }
+}

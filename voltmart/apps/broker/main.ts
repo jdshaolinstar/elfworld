@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { logger } from '../../packages/shared/log.ts'
+import { Access } from './access.ts'
 import { Broker } from './broker.ts'
 import { serve } from './http.ts'
 import { createProvider, loadConfig } from './secrets.ts'
@@ -25,12 +26,15 @@ try {
   const broker = new Broker(`${root}.voltmart/broker-${port}.db`, provider, {
     autoApproveUnderCents: config.autoApproveUnderCents, log: logger(`${root}.voltmart/broker.log`),
   })
+  const access = new Access(config, provider)
   const key = randomBytes(32).toString('hex')
-  const { url } = await serve(broker, port, key, (code) => console.log(`\n  Approval code: ${code}\n  Enter it at http://127.0.0.1:${port}\n`), `http://localhost:${storePort}/`)
+  const { url } = await serve(broker, access, port, key, (code) => console.log(`\n  Approval code: ${code}\n  Enter it at http://127.0.0.1:${port}\n`), `http://localhost:${storePort}/`)
   const keyFile = `${root}.voltmart/broker-${port}.json`
   rmSync(keyFile, { force: true })
   writeFileSync(keyFile, JSON.stringify({ url, key }), { mode: 0o600 })
   console.log(`Checkout is ready. Card source: ${provider.name === 'fake' ? 'fake test card' : '1Password'}`)
+  const roster = access.roster()
+  if (roster.length) console.log(`Badges: ${roster.map((e) => e.name).join(', ')} (access checked against ${provider.name === 'fake' ? 'the badge list' : '1Password'})`)
 } catch (err) {
   const e = err as NodeJS.ErrnoException
   console.error(e.code === 'EADDRINUSE' ? `Checkout could not start: port ${port} is already in use. Stop the other broker first.` : `Checkout could not start: ${e.message}`)

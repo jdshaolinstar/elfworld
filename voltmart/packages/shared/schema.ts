@@ -88,6 +88,7 @@ export const ClientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('checkout') }),
   z.object({ t: z.literal('cancelCheckout'), id: z.string().max(40) }),
   z.object({ t: z.literal('mode'), mode: z.enum(['human', 'agent']) }),
+  z.object({ t: z.literal('elf'), elfId: z.string().min(1).max(60) }),
 ])
 export type ClientMessage = z.infer<typeof ClientMessage>
 
@@ -104,6 +105,16 @@ export type CartView = {
 /** What the person asked for. Only the person can change it. */
 export type Goal = { goal: string; budgetCents: number | null; currency: string; spentCents: number }
 export type AgentLog = { mode: 'human' | 'agent'; doing: string; log: string[]; /** The product the agent is heading to or looking at. */ focus: string | null }
+/** Which aisles the elf on duty may enter. Aisle IDs only: no credential reaches the browser. */
+export type AccessView = {
+  elfId: string
+  elfName: string
+  allowed: string[]
+  unrestricted: boolean
+  roster: { elfId: string; name: string }[]
+  refusals: Record<string, number>
+  ejecting: { aisleId: string; reason: string } | null
+}
 export type ServerMessage =
   | { t: 'init'; layout: Layout; catalog: Product[]; npcs: { staff: boolean }[] }
   | { t: 'state'; player: Pose; npcs: Pose[]; path: { x: number; z: number }[] }
@@ -112,3 +123,4 @@ export type ServerMessage =
   | ({ t: 'goal' } & Goal)
   | { t: 'checkout'; checkout: CheckoutView | null; approvalUrl: string; fresh: boolean }
   | { t: 'notice'; kind: 'ok' | 'error'; code: string; message: string }
+  | ({ t: 'access' } & AccessView)

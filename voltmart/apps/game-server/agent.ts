@@ -4,6 +4,7 @@ import type { AgentLog, CartView, Layout, Product } from '../../packages/shared/
 import { isOpen, type CheckoutView } from '../../packages/shared/checkout.ts'
 import type { LogEntry } from '../../packages/shared/log.ts'
 import type { Checkouts } from './checkout.ts'
+import type { StoreAccess } from './access.ts'
 import { StoreError, type Sim, type Walk } from './sim.ts'
 import { StockingError, stockFromPage } from './stocking.ts'
 
@@ -21,7 +22,16 @@ const NEXT: Record<string, string> = {
   CHECKOUT_IN_PROGRESS: 'Use get_checkout to see how it ends, or cancel_checkout.',
   BROKER_UNAVAILABLE: 'Tell the person that checkout is not running.',
   OUT_OF_STOCK: 'Choose another product or a smaller quantity.',
+  NOT_AUTHORIZED: 'Your badge does not open this aisle. Shop where get_directory says you may, and do not try this one again.',
+  EJECTED: 'Security walked you out. Go back to shopping the aisles your badge opens.',
 }
+
+/** Used when the store runs without badges, as it does in tests. */
+const OPEN_TO_ALL = {
+  allows: () => true,
+  refuse: () => ({ ejected: false, times: 0 }),
+  view: () => ({ elfId: 'elf', elfName: 'Elf', allowed: [], unrestricted: true, roster: [], refusals: {}, ejecting: null }),
+} as unknown as StoreAccess
 
 export const inputs = {
   get_directory: z.object({}),
@@ -46,6 +56,7 @@ export class AgentApi {
   private sim: Sim
   private base: Layout
   private checkouts: Checkouts
+  private access: StoreAccess
   private sleep: (ms: number) => Promise<void>
   private seen = new Set<string>()
   private walks = new Map<string, Walk>()
@@ -57,11 +68,35 @@ export class AgentApi {
   onRestock: () => void = () => {}
   record: (e: LogEntry) => void = () => {}
 
-  constructor(sim: Sim, base: Layout, checkouts: Checkouts, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))) {
+  constructor(sim: Sim, base: Layout, checkouts: Checkouts, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)), access: StoreAccess = OPEN_TO_ALL) {
     this.sim = sim
     this.base = base
     this.checkouts = checkouts
     this.sleep = sleep
+    this.access = access
+  }
+
+  /** The aisle a target belongs to, whether it names a product or the aisle itself. */
+  private aisleOf(target: string): string | null {
+    const product = this.sim.catalog.get(target)
+    if (product) return product.aisleId
+    return this.sim.layout.aisles.find((a) => a.id === target)?.id ?? null
+  }
+
+  /** Throws when the elf's badge does not open the aisle this target is in. */
+  private mustBeAllowed(target: string) {
+    const aisleId = this.aisleOf(target)
+    if (!aisleId || this.access.allows(aisleId)) return
+    const aisle = this.sim.layout.aisles.find((a) => a.id === aisleId)
+    const name = aisle?.name ?? aisleId
+    const { ejected, times } = this.access.refuse(aisleId, `No credential for ${name}`)
+    this.note('', ejected ? `Security walked the elf out of ${name}` : `Turned away from ${name}`)
+    if (ejected) {
+      // Marched to the front of the store. A blocked path must not hide the refusal.
+      try { this.sim.walkTo('register', WALK) } catch { /* stay put, still refused */ }
+      throw new StoreError('EJECTED', `Security walked you out of ${name} after ${times} attempts.`)
+    }
+    throw new StoreError('NOT_AUTHORIZED', `Your badge does not open ${name}.`)
   }
 
   state(): AgentLog { return { mode: this.sim.mode, doing: this.doing, log: this.log, focus: this.focus } }
@@ -114,17 +149,32 @@ export class AgentApi {
         return {
           aisles: sim.layout.aisles.flatMap((a) => {
             const items = [...sim.catalog.values()].filter((p) => p.aisleId === a.id)
-            return items.length ? [{ id: a.id, number: a.number, name: a.name, subcategories: [...new Set(items.map((p) => p.subcategory))], products: items.length }] : []
+            if (!items.length) return []
+            const open = this.access.allows(a.id)
+            return [{
+              id: a.id, number: a.number, name: a.name,
+              subcategories: [...new Set(items.map((p) => p.subcategory))],
+              products: items.length,
+              youMayEnter: open,
+              ...(open ? {} : { note: 'Your badge does not open this aisle. Do not walk here.' }),
+            }]
           }),
           register: 'register',
         }
       case 'get_status': {
         const p = sim.player
         const aisle = sim.layout.aisles.find((a) => Math.abs(a.x - p.x) < sim.layout.shelf.offset && p.z < 2.4)
-        return { position: { x: round(p.x), y: 0, z: round(p.z) }, aisle: aisle?.name ?? null, control: sim.mode, moving: p.path.length > 0, ...this.goal(), cart: this.cart() }
+        const access = this.access.view()
+        return {
+          position: { x: round(p.x), y: 0, z: round(p.z) }, aisle: aisle?.name ?? null,
+          control: sim.mode, moving: p.path.length > 0,
+          badge: access.unrestricted ? { name: access.elfName, opens: 'every aisle' } : { name: access.elfName, opens: access.allowed },
+          ...this.goal(), cart: this.cart(),
+        }
       }
       case 'look_around': return { products: this.look() }
       case 'walk_to': {
+        this.mustBeAllowed(i.target)
         const product = sim.catalog.get(i.target)
         if (product && product.model !== 'box' && !this.seen.has(product.id)) throw new StoreError('NOT_SEEN', 'You have not seen that product yet.')
         const walk = sim.walkTo(i.target, i.pace === 'jog' ? JOG : WALK)
@@ -139,6 +189,7 @@ export class AgentApi {
         return this.arrival(walk)
       }
       case 'inspect_product': {
+        this.mustBeAllowed(i.productId)
         const p = this.near(i.productId)
         this.focus = p.id
         this.note(`Looking at ${p.name}`, `Inspected ${p.name}`)
@@ -146,6 +197,7 @@ export class AgentApi {
         return { id: p.id, name, brand, description, subcategory, price: money(p.priceCents, p.currency), rating, reviewCount, specs, url, stock: stockText(p), position: position(sim.layout, p) }
       }
       case 'add_to_cart': {
+        this.mustBeAllowed(i.productId)
         sim.add(i.productId, i.quantity)
         const p = sim.catalog.get(i.productId)!
         this.note('', `Added ${i.quantity > 1 ? `${i.quantity} × ` : ''}${p.name}`)

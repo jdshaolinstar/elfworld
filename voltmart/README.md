@@ -40,7 +40,35 @@ npm run stock -- data/sample-page.json
 
 The store sorts the products into aisles, gives each one a shelf position and shows its picture on the boxes. Your own file needs a `url` and a list of `products`, each with a `name` and `price`. Add `image` and `category` for better results. The sample products and pictures come from dummyjson.com, so pictures need an internet connection.
 
-## Let an agent shop
+## Let Grok shop
+
+```bash
+npm install
+BROKER_CONFIG=config/broker.badges.json npm run dev
+```
+
+Press Tab in the store to hand over control, then in another terminal:
+
+```bash
+op run --environment <environmentID> -- npm run elf "A good laptop for my sister who codes, under $500"
+```
+
+Grok reads the goal and budget, walks the aisles, compares what it finds, puts one
+thing in the cart, goes to the register and asks to buy. A person approves on the
+broker's page. The card is read from 1Password only after that, and Grok sees only
+the last four digits. Every run ends with a count of how many secret values reached
+the model, which should always be 0.
+
+Without `op run`, set `XAI_API_KEY` (or `FAL_KEY`) in the environment yourself.
+
+## Badges: aisles an elf cannot enter
+
+Each elf has a badge, and an aisle it cannot open is dark, barriered and marked
+NO BADGE. The broker answers which aisles open by asking 1Password, and replies with
+aisle IDs only, so nothing else in the system sees a credential. Switch elves in the
+HUD and the lights move. See [docs/badges.md](docs/badges.md).
+
+## Let an MCP agent shop
 
 `.mcp.json` connects Claude Code when you start it in this folder. Other MCP clients can run `node apps/mcp-server/main.ts`.
 

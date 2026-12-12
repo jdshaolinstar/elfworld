@@ -2,6 +2,7 @@ import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import type { Access } from './access.ts'
 import { BrokerError, type Broker } from './broker.ts'
 
 const asset = (name: string) => readFileSync(new URL(`./page/${name}`, import.meta.url))
@@ -20,7 +21,7 @@ const same = (a: string, b: string) => {
  * Two doors. The game server uses a key and can only submit, read and cancel.
  * A person uses the page, signs in with a code from this terminal, and is the only one who can approve.
  */
-export function serve(broker: Broker, port: number, key: string, showCode: (code: string) => void, storeUrl = 'http://localhost:5173/'): Promise<{ server: Server; url: string }> {
+export function serve(broker: Broker, access: Access, port: number, key: string, showCode: (code: string) => void, storeUrl = 'http://localhost:5173/'): Promise<{ server: Server; url: string }> {
   let origin = ''
   let code = ''
   let wrong = 0
@@ -57,6 +58,10 @@ export function serve(broker: Broker, port: number, key: string, showCode: (code
     const nonce = String(req.headers['x-nonce'] ?? '')
     if (nonce) res.setHeader('x-proof', createHmac('sha256', key).update(nonce).digest('hex'))
     if (req.method === 'GET' && path === 'health') return json(res, 200, { ok: true, provider: broker.provider.name })
+    // Answers which aisles an elf may enter. Aisle IDs only: no credential ever leaves here.
+    if (req.method === 'GET' && path === 'roster') return json(res, 200, { unrestricted: access.unrestricted, elves: access.roster() })
+    const badgeFor = path.match(/^access\/([A-Za-z0-9_-]{1,60})$/)
+    if (req.method === 'GET' && badgeFor) return json(res, 200, await access.badge(badgeFor[1]!))
     if (req.method === 'POST' && path === 'quotes') return json(res, 200, broker.submit(await body(req)))
     const [, id, cancel] = path.match(/^quotes\/(c-[a-f0-9]{16})(\/cancel)?$/) ?? []
     if (id && (cancel ? req.method === 'POST' : req.method === 'GET')) {

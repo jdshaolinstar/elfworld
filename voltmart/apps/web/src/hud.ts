@@ -1,6 +1,6 @@
 import { money, obstacles } from '../../../packages/shared/rules.ts'
 import { isOpen, type CheckoutView } from '../../../packages/shared/checkout.ts'
-import type { AgentLog, CartView, ClientMessage, Goal, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
+import type { AccessView, AgentLog, CartView, ClientMessage, Goal, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
 
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -103,6 +103,46 @@ export class Hud {
     for (const [k, v] of [['Subtotal', c.subtotalCents], ['Tax', c.taxCents], ['Total', c.totalCents]] as const) { el('dt', k, box); el('dd', money(v, c.currency), box) }
   }
 
+  private access: AccessView | null = null
+
+  /** Shows which aisles the elf's badge opens. The store decides; this only displays it. */
+  setAccess(a: AccessView) {
+    this.access = a
+    this.markDirectory()
+    const panel = $('badge')
+    panel.hidden = a.unrestricted
+    if (a.unrestricted) return
+    panel.replaceChildren()
+    const head = el('div', '', panel)
+    head.className = 'badge-head'
+    el('b', a.elfName, head)
+    el('span', a.allowed.length ? `badge opens ${a.allowed.length} of 4 aisles` : 'badge opens nothing', head)
+    if (a.ejecting) {
+      const out = el('p', 'Security is walking the elf out', panel)
+      out.className = 'badge-ejecting'
+    }
+    if (a.roster.length > 1) {
+      const row = el('div', '', panel)
+      row.className = 'badge-roster'
+      for (const e of a.roster) {
+        const b = el('button', e.name, row) as HTMLButtonElement
+        b.className = e.elfId === a.elfId ? 'on' : ''
+        b.title = `Put ${e.name} on duty`
+        b.onclick = () => { this.send({ t: 'elf', elfId: e.elfId }); $('world').focus() }
+      }
+    }
+  }
+
+  private markDirectory() {
+    const a = this.access
+    for (const button of $('directory').querySelectorAll<HTMLButtonElement>('button[data-aisle]')) {
+      const id = button.dataset.aisle!
+      const open = !a || a.unrestricted || id === 'register' || a.allowed.includes(id)
+      button.classList.toggle('locked', !open)
+      button.title = open ? `Walk to ${button.dataset.name}` : `${button.dataset.name} is closed to this elf`
+    }
+  }
+
   setStore(layout: Layout, catalog: Product[]) {
     this.layout = layout
     for (const id of ['inspect', 'cart']) $<HTMLDialogElement>(id).close()
@@ -117,8 +157,11 @@ export class Hud {
       button.title = `Walk to ${p.name}`
       button.setAttribute('aria-label', `Walk to ${p.name}`)
       el('i', '', button); el('span', p.name, button); el('kbd', p.key, button)
+      button.dataset.aisle = p.id
+      button.dataset.name = p.name
       button.onclick = () => { send({ t: 'walkTo', target: p.id }); $('world').focus() }
     }
+    this.markDirectory()
   }
 
   get open() { return !!document.querySelector('dialog[open]') }

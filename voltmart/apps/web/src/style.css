@@ -92,3 +92,48 @@ dt { color: var(--dim); } dd { margin: 0; text-align: right; }
   #prompt { bottom: 152px; white-space: normal; width: 90vw; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { #loading { transition: none; } }
+
+/* The elf's badge: which aisles 1Password opens for whoever is on duty. */
+#badge {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 7px;
+}
+#badge[hidden] { display: none; }
+.badge-head { display: grid; gap: 0.1rem; }
+.badge-head b { font-size: 0.95rem; }
+.badge-head span { opacity: 0.72; }
+.badge-ejecting {
+  margin: 0;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.35rem;
+  background: #7b1d2b;
+  color: #ffe7ea;
+  font-weight: 600;
+}
+.badge-roster { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.badge-roster button {
+  flex: 1 1 auto;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 0.35rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.badge-roster button.on { background: #ffcf4a; color: #1a1430; border-color: #ffcf4a; font-weight: 700; }
+
+/* An aisle the badge does not open. */
+#directory button.locked { opacity: 0.45; }
+#directory button.locked span { text-decoration: line-through; }
+#directory button.locked i { background: #6c7a99 !important; }
+#directory button.locked::after {
+  content: "locked";
+  margin-left: auto;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}

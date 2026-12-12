@@ -8,6 +8,7 @@ import { WebSocketServer, type WebSocket } from 'ws'
 import type { CheckoutView } from '../../packages/shared/checkout.ts'
 import { ClientMessage, Layout, parseCatalog, type ServerMessage } from '../../packages/shared/schema.ts'
 import { logger } from '../../packages/shared/log.ts'
+import { StoreAccess } from './access.ts'
 import { AgentApi } from './agent.ts'
 import { HttpBroker } from './broker-client.ts'
 import { Checkouts } from './checkout.ts'
@@ -35,7 +36,9 @@ mkdirSync(data, { recursive: true, mode: 0o700 })
 const log = logger(`${data}/store.log`)
 const checkouts = new Checkouts(sim, `${data}/store-${PORT}.db`, new HttpBroker(`${data}/broker-${BROKER_PORT}.json`), { testMode: TEST, log })
 checkouts.restore(starter)
-const agent = new AgentApi(sim, layout, checkouts)
+const broker = new HttpBroker(`${data}/broker-${BROKER_PORT}.json`)
+const access = new StoreAccess(broker, process.env.ELF_ID ?? 'elf-pip')
+const agent = new AgentApi(sim, layout, checkouts, undefined, access)
 agent.record = log
 const pictures = new Pictures()
 
@@ -106,11 +109,14 @@ const sendInit = (to: (m: ServerMessage) => void) => {
   to({ t: 'cart', cart: sim.cartView() })
   to({ t: 'agent', ...agent.state() })
   to({ t: 'goal', ...checkouts.goal })
+  to({ t: 'access', ...access.view() })
 }
 const checkoutMessage = (checkout: CheckoutView | null, fresh: boolean): ServerMessage => ({ t: 'checkout', checkout, fresh, approvalUrl: `http://127.0.0.1:${BROKER_PORT}` })
 checkouts.onChange = (c) => broadcast(checkoutMessage(c, true))
 checkouts.onPaid = () => sendInit(broadcast)
 agent.onLog = (state) => broadcast({ t: 'agent', ...state })
+access.onChange = (view) => broadcast({ t: 'access', ...view })
+access.onEject = (aisleId, reason) => broadcast({ t: 'notice', kind: 'error', code: 'EJECTED', message: `Security walked the elf out: ${reason}` })
 agent.onRestock = () => { pictures.clear(); sendInit(broadcast) }
 agent.onCart = (cart, added) => {
   broadcast({ t: 'cart', cart })
@@ -138,6 +144,7 @@ function connect(ws: WebSocket) {
     }
     try {
       if (msg.t === 'input') { if (sim.mode === 'human') sim.setInput(msg.x, msg.z, msg.jog) }
+      else if (msg.t === 'elf') { void access.setElf(msg.elfId) }
       else if (msg.t === 'mode') {
         sim.setMode(msg.mode)
         broadcast({ t: 'agent', ...agent.state() })
@@ -174,9 +181,13 @@ setInterval(() => {
 }, TICK * 1000)
 
 setInterval(() => { checkouts.sync().catch(() => {}) }, 500)
+// Re-ask the broker, so revoking an elf's access in 1Password closes the aisle while you watch.
+setInterval(() => { void access.refresh() }, 2000)
+void access.start()
 
 if (!process.argv.includes('--no-broker')) {
-  const broker = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', `${root}apps/broker/main.ts`, '--with-store'], { stdio: ['pipe', 'inherit', 'inherit'], env: { ...process.env, BROKER_PORT: String(BROKER_PORT), STORE_PORT: String(PORT) } })
+  const brokerConfig = process.env.BROKER_CONFIG ? ['--config', process.env.BROKER_CONFIG] : []
+  const broker = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', `${root}apps/broker/main.ts`, '--with-store', ...brokerConfig], { stdio: ['pipe', 'inherit', 'inherit'], env: { ...process.env, BROKER_PORT: String(BROKER_PORT), STORE_PORT: String(PORT) } })
   process.on('exit', () => broker.kill())
 }
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(0))
