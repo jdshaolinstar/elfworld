@@ -84,6 +84,13 @@ One wish can name several people. The elf plans a share of the budget for each, 
 through the list, and writes on Santa's list who every present is for. If the money will
 not stretch, it says who it could not shop for rather than going over.
 
+## The demo video
+
+`elfworld-demo.mp4` (98s). The store, the badge checks, the scam reporting, the approval and the
+receipt in it are all live. The shopper's turn-by-turn decisions are a Grok session recorded
+earlier the same afternoon and replayed, because the API key hit its spending limit during the
+take.
+
 ## Run it
 
 Needs Node 24 or newer. On Windows:
