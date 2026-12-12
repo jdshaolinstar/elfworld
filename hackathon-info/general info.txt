@@ -1,0 +1,191 @@
+🎅 1Password x Grok Bot Santa’s Agenthon
+Dec
+12
+Saturday, December 12
+10:00 AM - 7:00 PM
+Humanmade
+San Francisco, CA
+Live
+You’re In
+
+My Ticket
+
+
+Invite a Friend
+No longer able to attend? Notify the host by canceling your registration.
+
+Profile Complete · Reminder: SMS & Email
+About Event
+​🎁 $15,000 in prizes and credits across the event, including Mac minis, gift cards, Grok Bot credits, 1Password Individual memberships, and a raffle for Meta glasses.
+
+​The North Pole is in crisis. 🎅
+
+​A snowstorm has knocked Santa’s workshop offline. Gift orders are piling up, packages are going missing, and the elves could use a hand.
+
+​On Saturday, December 12, we’re bringing developers together in San Francisco for a hands-on day of building AI agents. Your mission is to build an agent that helps get Santa’s workshop running again.
+
+​Get a head start
+​Open the starter project and build a holiday gift-shopping agent in about 30 minutes.
+
+​To qualify for $100 in Grok Bot credits, finish the starter project before you arrive, mark it complete in Santa’s Gift Ledger, and check in in person by noon PT on Saturday, December 12. The first 20 eligible finishers will each receive credits directly in their Grok account after the event.
+
+​Your mission: Build AI agents to save the Holidays.
+
+Pick your mission
+
+​The Gift Whisperer: Find the perfect gift for everyone on the list, within budget.
+
+​Where’s My Present? Track missing packages and figure out what needs rescuing.
+
+​The Dinner Elf: Plan Holiday dinner around everyone’s allergies, budget, and questionable preferences.
+
+​The On-Call Elf: Investigate an incident so the engineer can get back to Holiday dinner.
+
+​Santa’s Security Elf: Find exposed credentials and risky permissions before someone else does.
+
+​Santa’s Chief of Staff: Coordinate a team of agents to get the whole workshop running again.
+
+​Have a better idea? Build it. We want agents that are useful, unexpected, or funny enough that everyone asks for the link.
+
+​🛠️ The workshop
+
+Bring your laptop and come with a team or find your crew here. Check-in opens at 10 AM PT, and building starts at 11:45 AM PT.
+
+The finale 🎄
+
+​Wear your ugliest holiday sweater and join the Ugly Holiday Sweater Contest. We’ll wrap up with live finalist demos and awards. Show us what worked, what surprised you, and how your agent helped save the holidays.
+
+A live demo. One agent. One job.
+
+Show us what worked, what surprised you, and how your agent helped save the Holidays.
+
+​📅 December 12, 2026
+
+​🕰️ 10 AM–7 PM
+
+​📍 San Francisco
+
+​Presented by 1Password with Grok Bot
+
+The North Pole is counting on you.
+
+​Terms & conditions here
+
+Blasts
+Mariane Bekker
+Today, 11:59 AM
+​Join this slack channel if you have any questions or want to chat with our team:
+
+​https://1password-devs.slack.com/archives/C0CS333PKGR
+
+Mariane Bekker
+Today, 11:50 AM
+1Password Slack + Documentation
+​Join our Agentathon Slack to connect with fellow builders, ask questions, and share what you’re building! 🚀
+
+​💬 Slack: https://app.slack.com/t/1password-devs/join/N8mWBMBrZKq⁠
+
+​📚 Developer docs: https://www.1password.dev⁠
+
+Mariane Bekker
+Yesterday, 5:42 PM
+See you tomorrow! 🎁 $15,000 in prizes, 700+ RSVPs & a full day of building AI agents
+​Hey everyone!
+
+​We’re excited to see you tomorrow at Santa’s Agenthon, presented by 1Password and Grok Bot! 🎅
+
+​With over 700 RSVPs, you’ll be spending the day alongside engineers from OpenAI, Google, Meta, Amazon, Microsoft, Apple, Tesla, and founders building some of the most exciting AI startups in Silicon Valley.
+
+​📍 Where
+
+​Humanmade
+655 Bryant Street, San Francisco, CA 94107
+
+​🗓️ Tomorrow’s schedule
+
+​10:00 AM – Doors open, check-in and networking
+
+​10:30 AM – Lightning talks from speakers at SpaceX, Salesforce and 1Password
+
+​11:45 AM – Start building AI agents
+
+​Afternoon – Live finalist demos, awards and prizes
+
+​7:00 PM – Event concludes
+
+​🎁 $15,000 in prizes and credits
+
+​Apple Mac minis
+
+​Meta glasses raffle
+
+​Grok Bot credits
+
+​Amazon and Uber gift cards
+
+​1Password Individual memberships
+
+​💻 A few reminders
+
+​Bring your laptop and charger.
+
+​No team? No problem! Find your teammates when you arrive.
+
+​Come hungry! We’ll have catered food.
+
+​🎄 Wear your ugliest holiday sweater for our Ugly Holiday Sweater Contest!
+
+​Whether you’re building your first AI agent or you’ve already built dozens, tomorrow is a great opportunity to learn, meet incredible people, build something fun, and potentially walk away with some amazing prizes.
+
+​Make sure to arrive at 10 AM so you don’t miss the lightning talks!
+
+​See you tomorrow!
+
+Kristen Patton
+Dec 10, 11:58 AM
+🎅 Santa’s Agenthon is Saturday! Try the starter project and bring a friend
+​Hey builders!
+
+​Santa’s Agenthon is almost here! This Saturday, we’ll spend the day building AI agents, showing off what they can do, and competing for prizes including Mac minis, Meta glasses, gift cards, 1Password memberships, and Grok credits.
+
+​🤖 Get a head start. In about 30 minutes, you can build Santa’s Shopping Elf, a gift-shopping agent powered by Grok and 1Password. The first 20 to finish the starter project before arriving will receive $100 in Grok credits. Start the project and see how to qualify
+
+​🎄 Wear your ugliest holiday sweater. The louder, the better. There’s a prize for the Ugly Holiday Sweater Contest, too!
+
+​👯 Bring a friend. Know someone who’d love to build with you? Send them the registration link and invite them to join you on Saturday.
+
+​Share the registration link →
+
+​📍 Saturday, December 12 · 10 a.m.–7 p.m. PT
+Humanmade · 655 Bryant St, San Francisco
+
+​See you Saturday!
+The 1Password team
+
+Avatar for 1Password Developers
+1Password Developers
+Dec 8, 1:02 PM
+Subject Santa’s Agenthon starter kit + a chance to win Meta glasses
+​Hey everyone!
+
+Santa’s Agenthon is almost here! We’re excited to build with you on Saturday, December 12, from 10 AM to 7 PM at Humanmade in San Francisco. Here are two things you can do before Saturday.
+
+​Get a head start with the starter kit
+
+You can pre-build a shopping agent with Grok Bot in about 30 minutes to get familiary with 1Password Developer Tools. The first 20 attendees to complete the starter project before the event will each receive $100 in Grok Bot credits.
+
+Open the starter kit
+
+​Share that you’re participating on social for a chance to win Meta glasses
+
+Post that you’re going to Santa’s Agenthon on any social platform you like before the event. You’ll earn one raffle ticket per platform. For example, sharing on LinkedIn, Instagram, and Reddit earns you three tickets. You can use the same attached “I’m going” banner and caption on each platform.
+
+Where you can, tag 1Password on LinkedIn or Instagram, or @1PasswordDev on X, so we can find your post.
+
+You can view the sample post and image here but feel free to use your own wording: https://docs.google.com/document/d/1xBhA3oLcMk91ZeT6XM_RTS1NQ5hd_DUyQkSyrZLNOMc/edit?pli=1&tab=t.0
+
+
+User Uploaded Image
+Location
+Humanmade
+655 Bryant St, San Francisco, CA 94107, USA
