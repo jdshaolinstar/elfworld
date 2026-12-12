@@ -86,7 +86,19 @@ not stretch, it says who it could not shop for rather than going over.
 
 ## Run it
 
-Needs Node 24+.
+Needs Node 24 or newer. On Windows:
+
+```powershell
+.\start.ps1                                        # the store, badges on
+.\elf.ps1 "Presents for Mum, Dad and my sister"    # send the elf shopping
+```
+
+`start.ps1` installs dependencies on first run, and if the system Node is older than 24
+it picks up a portable copy from `~\tools` for that window only, leaving the rest of the
+machine alone. Set `OP_ENVIRONMENT` to your 1Password environment ID and `elf.ps1` runs
+the elf under `op run`.
+
+By hand:
 
 ```bash
 cd voltmart
