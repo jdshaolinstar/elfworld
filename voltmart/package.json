@@ -1,0 +1,21 @@
+{
+  "name": "voltmart",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node apps/game-server/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.2",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12",
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
+  }
+}

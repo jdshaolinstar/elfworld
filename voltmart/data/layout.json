@@ -1,0 +1,18 @@
+{
+  "width": 40, "depth": 30, "ceiling": 6,
+  "spawn": { "x": 0, "z": 11.5 },
+  "shelf": { "offset": 3.3, "depth": 1.2, "zStart": -12, "bayWidth": 2.4, "bays": 6, "height": 2.6 },
+  "aisles": [
+    { "id": "video-games", "number": 1, "name": "Video Games", "x": -12, "accent": "#a855f7" },
+    { "id": "appliances", "number": 2, "name": "Appliances", "x": -4, "accent": "#14d6b5" },
+    { "id": "electronics", "number": 3, "name": "Electronics", "x": 4, "accent": "#3b9dff" },
+    { "id": "office-supplies", "number": 4, "name": "Office Supplies", "x": 12, "accent": "#ff8a2a" }
+  ],
+  "registers": [
+    { "x": -15.5, "z": 9.5, "w": 1.1, "d": 3 },
+    { "x": -12.5, "z": 9.5, "w": 1.1, "d": 3 },
+    { "x": -9.5, "z": 9.5, "w": 1.1, "d": 3 }
+  ],
+  "registerStand": { "x": -11, "z": 8.6 },
+  "featured": { "x": 12, "z": 9, "r": 1.9 }
+}

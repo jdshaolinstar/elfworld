@@ -1,0 +1,1111 @@
+[
+  {
+    "id": "vg-console-01",
+    "aisleId": "video-games",
+    "subcategory": "consoles",
+    "name": "Orbit X Console",
+    "brand": "Novaplay",
+    "description": "Flagship home console with a near-silent cooling system.",
+    "priceCents": 49999,
+    "rating": 4.7,
+    "reviewCount": 2310,
+    "specs": {
+      "storage": "1 TB",
+      "video": "4K 120 Hz"
+    },
+    "stock": 14,
+    "slot": {
+      "shelf": "1A",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "console",
+    "color": "#f2f2f5"
+  },
+  {
+    "id": "vg-console-02",
+    "aisleId": "video-games",
+    "subcategory": "consoles",
+    "name": "Orbit Mini Console",
+    "brand": "Novaplay",
+    "description": "Smaller, download-only version of the Orbit X.",
+    "priceCents": 29999,
+    "rating": 4.3,
+    "reviewCount": 1184,
+    "specs": {
+      "storage": "512 GB",
+      "video": "1440p 120 Hz"
+    },
+    "stock": 18,
+    "slot": {
+      "shelf": "1B",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "console",
+    "color": "#2a2d3a"
+  },
+  {
+    "id": "vg-controller-01",
+    "aisleId": "video-games",
+    "subcategory": "controllers",
+    "name": "Pulse Wireless Controller",
+    "brand": "Northbyte",
+    "description": "Wireless controller with remappable rear buttons.",
+    "priceCents": 5999,
+    "rating": 4.4,
+    "reviewCount": 812,
+    "specs": {
+      "connection": "Bluetooth",
+      "batteryHours": 30
+    },
+    "stock": 20,
+    "slot": {
+      "shelf": "1A",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "controller",
+    "color": "#7c3aed"
+  },
+  {
+    "id": "vg-controller-02",
+    "aisleId": "video-games",
+    "subcategory": "controllers",
+    "name": "Pulse Lite Controller",
+    "brand": "Northbyte",
+    "description": "Basic wired controller with standard triggers.",
+    "priceCents": 3499,
+    "rating": 3.7,
+    "reviewCount": 402,
+    "specs": {
+      "connection": "USB-C cable",
+      "batteryHours": "Wired"
+    },
+    "stock": 16,
+    "slot": {
+      "shelf": "1B",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "controller",
+    "color": "#e2e4ea"
+  },
+  {
+    "id": "vg-controller-03",
+    "aisleId": "video-games",
+    "subcategory": "controllers",
+    "name": "Apex Pro Controller",
+    "brand": "Gridlock",
+    "description": "Tournament controller with drift-free sticks.",
+    "priceCents": 14999,
+    "rating": 4.8,
+    "reviewCount": 655,
+    "specs": {
+      "connection": "2.4 GHz",
+      "batteryHours": 45
+    },
+    "stock": 1,
+    "slot": {
+      "shelf": "1A",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "controller",
+    "color": "#16181f"
+  },
+  {
+    "id": "vg-headphones-01",
+    "aisleId": "video-games",
+    "subcategory": "headsets",
+    "name": "Echo 7 Gaming Headset",
+    "brand": "Northbyte",
+    "description": "Surround sound headset with a detachable mic.",
+    "priceCents": 8999,
+    "rating": 4.5,
+    "reviewCount": 977,
+    "specs": {
+      "connection": "2.4 GHz",
+      "batteryHours": 40
+    },
+    "stock": 15,
+    "slot": {
+      "shelf": "1B",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "headphones",
+    "color": "#a855f7"
+  },
+  {
+    "id": "vg-headphones-02",
+    "aisleId": "video-games",
+    "subcategory": "headsets",
+    "name": "Echo 3 Gaming Headset",
+    "brand": "Northbyte",
+    "description": "Light wired headset for everyday play.",
+    "priceCents": 3999,
+    "rating": 3.9,
+    "reviewCount": 530,
+    "specs": {
+      "connection": "3.5 mm",
+      "weight": "240 g"
+    },
+    "stock": 18,
+    "slot": {
+      "shelf": "1A",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "headphones",
+    "color": "#30343f"
+  },
+  {
+    "id": "vg-game-01",
+    "aisleId": "video-games",
+    "subcategory": "games",
+    "name": "Neon Coast Racing",
+    "brand": "Saltwater Studios",
+    "description": "Race along a glowing coastline from dusk to dawn.",
+    "priceCents": 5999,
+    "rating": 4.6,
+    "reviewCount": 3204,
+    "specs": {
+      "genre": "Racing",
+      "players": "1 to 8"
+    },
+    "stock": 30,
+    "slot": {
+      "shelf": "1B",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "game",
+    "color": "#ff4d8d"
+  },
+  {
+    "id": "vg-game-02",
+    "aisleId": "video-games",
+    "subcategory": "games",
+    "name": "Deep Orbit",
+    "brand": "Little Comet",
+    "description": "Repair a drifting station and find out who left it.",
+    "priceCents": 3999,
+    "rating": 4.8,
+    "reviewCount": 1890,
+    "specs": {
+      "genre": "Exploration",
+      "players": "1"
+    },
+    "stock": 26,
+    "slot": {
+      "shelf": "1A",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "game",
+    "color": "#2563eb"
+  },
+  {
+    "id": "vg-game-03",
+    "aisleId": "video-games",
+    "subcategory": "games",
+    "name": "Castle Kitchen",
+    "brand": "Teapot Games",
+    "description": "Cook for a hungry king before the moat floods.",
+    "priceCents": 2999,
+    "rating": 4.2,
+    "reviewCount": 744,
+    "specs": {
+      "genre": "Party",
+      "players": "1 to 4"
+    },
+    "stock": 0,
+    "slot": {
+      "shelf": "1B",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "game",
+    "color": "#f59e0b"
+  },
+  {
+    "id": "vg-card-01",
+    "aisleId": "video-games",
+    "subcategory": "gift cards",
+    "name": "Novaplay Gift Card $25",
+    "brand": "Novaplay",
+    "description": "Store credit for Novaplay downloads.",
+    "priceCents": 2500,
+    "rating": 4.6,
+    "reviewCount": 415,
+    "specs": {
+      "value": "$25",
+      "delivery": "Physical card"
+    },
+    "stock": 40,
+    "slot": {
+      "shelf": "1A",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "card",
+    "color": "#22c55e"
+  },
+  {
+    "id": "vg-card-02",
+    "aisleId": "video-games",
+    "subcategory": "gift cards",
+    "name": "Novaplay Gift Card $100",
+    "brand": "Novaplay",
+    "description": "Store credit for Novaplay downloads.",
+    "priceCents": 10000,
+    "rating": 4.7,
+    "reviewCount": 290,
+    "specs": {
+      "value": "$100",
+      "delivery": "Physical card"
+    },
+    "stock": 40,
+    "slot": {
+      "shelf": "1B",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "card",
+    "color": "#eab308"
+  },
+  {
+    "id": "ap-fridge-01",
+    "aisleId": "appliances",
+    "subcategory": "refrigerators",
+    "name": "FrostLine French Door Refrigerator",
+    "brand": "Halden",
+    "description": "French door refrigerator with an ice maker.",
+    "priceCents": 189900,
+    "rating": 4.5,
+    "reviewCount": 620,
+    "specs": {
+      "capacity": "26 cu ft",
+      "width": "36 in"
+    },
+    "stock": 6,
+    "slot": {
+      "shelf": "2A",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "fridge",
+    "color": "#c9ced6"
+  },
+  {
+    "id": "ap-fridge-02",
+    "aisleId": "appliances",
+    "subcategory": "refrigerators",
+    "name": "FrostLine Compact Refrigerator",
+    "brand": "Halden",
+    "description": "Slim refrigerator for apartments.",
+    "priceCents": 64900,
+    "rating": 4.1,
+    "reviewCount": 338,
+    "specs": {
+      "capacity": "11 cu ft",
+      "width": "24 in"
+    },
+    "stock": 5,
+    "slot": {
+      "shelf": "2B",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "fridge",
+    "color": "#e9ecef"
+  },
+  {
+    "id": "ap-washer-01",
+    "aisleId": "appliances",
+    "subcategory": "washers",
+    "name": "TideTurn Front Load Washer",
+    "brand": "Marlow",
+    "description": "Quiet front loader with a steam cycle.",
+    "priceCents": 89900,
+    "rating": 4.6,
+    "reviewCount": 901,
+    "specs": {
+      "capacity": "4.8 cu ft",
+      "cycles": 12
+    },
+    "stock": 4,
+    "slot": {
+      "shelf": "2A",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "washer",
+    "color": "#eef1f5"
+  },
+  {
+    "id": "ap-washer-02",
+    "aisleId": "appliances",
+    "subcategory": "washers",
+    "name": "TideTurn Basic Washer",
+    "brand": "Marlow",
+    "description": "Simple washer that fits tight laundry rooms.",
+    "priceCents": 54900,
+    "rating": 3.8,
+    "reviewCount": 455,
+    "specs": {
+      "capacity": "3.9 cu ft",
+      "cycles": 6
+    },
+    "stock": 4,
+    "slot": {
+      "shelf": "2B",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "washer",
+    "color": "#cfd4db"
+  },
+  {
+    "id": "ap-microwave-01",
+    "aisleId": "appliances",
+    "subcategory": "microwaves",
+    "name": "QuickWave 1200 Microwave",
+    "brand": "Halden",
+    "description": "Countertop microwave with sensor cooking.",
+    "priceCents": 17999,
+    "rating": 4.4,
+    "reviewCount": 713,
+    "specs": {
+      "power": "1200 W",
+      "capacity": "1.6 cu ft"
+    },
+    "stock": 8,
+    "slot": {
+      "shelf": "2A",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "microwave",
+    "color": "#2b2f36"
+  },
+  {
+    "id": "ap-microwave-02",
+    "aisleId": "appliances",
+    "subcategory": "microwaves",
+    "name": "QuickWave 700 Microwave",
+    "brand": "Halden",
+    "description": "Compact microwave for dorms and offices.",
+    "priceCents": 7999,
+    "rating": 3.9,
+    "reviewCount": 521,
+    "specs": {
+      "power": "700 W",
+      "capacity": "0.7 cu ft"
+    },
+    "stock": 9,
+    "slot": {
+      "shelf": "2B",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "microwave",
+    "color": "#f4f4f4"
+  },
+  {
+    "id": "ap-vacuum-01",
+    "aisleId": "appliances",
+    "subcategory": "vacuums",
+    "name": "Whisk Cordless Vacuum",
+    "brand": "Aeris",
+    "description": "Cordless stick vacuum with a wall dock.",
+    "priceCents": 29999,
+    "rating": 4.5,
+    "reviewCount": 1320,
+    "specs": {
+      "runtime": "60 min",
+      "weight": "5.8 lb"
+    },
+    "stock": 7,
+    "slot": {
+      "shelf": "2A",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "vacuum",
+    "color": "#14b8a6"
+  },
+  {
+    "id": "ap-vacuum-02",
+    "aisleId": "appliances",
+    "subcategory": "vacuums",
+    "name": "Whisk Corded Vacuum",
+    "brand": "Aeris",
+    "description": "Corded upright with a washable filter.",
+    "priceCents": 11999,
+    "rating": 4,
+    "reviewCount": 610,
+    "specs": {
+      "runtime": "Unlimited",
+      "weight": "10.1 lb"
+    },
+    "stock": 0,
+    "slot": {
+      "shelf": "2B",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "vacuum",
+    "color": "#ef4444"
+  },
+  {
+    "id": "ap-coffee-01",
+    "aisleId": "appliances",
+    "subcategory": "coffee makers",
+    "name": "Morning Bloom Coffee Maker",
+    "brand": "Copperpot",
+    "description": "Drip coffee maker with a thermal carafe.",
+    "priceCents": 12999,
+    "rating": 4.7,
+    "reviewCount": 1502,
+    "specs": {
+      "capacity": "10 cups",
+      "carafe": "Thermal"
+    },
+    "stock": 10,
+    "slot": {
+      "shelf": "2A",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "coffee",
+    "color": "#b45309"
+  },
+  {
+    "id": "ap-coffee-02",
+    "aisleId": "appliances",
+    "subcategory": "coffee makers",
+    "name": "First Cup Coffee Maker",
+    "brand": "Copperpot",
+    "description": "Small coffee maker with one button.",
+    "priceCents": 3999,
+    "rating": 3.8,
+    "reviewCount": 688,
+    "specs": {
+      "capacity": "5 cups",
+      "carafe": "Glass"
+    },
+    "stock": 12,
+    "slot": {
+      "shelf": "2B",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "coffee",
+    "color": "#1f2937"
+  },
+  {
+    "id": "ap-blender-01",
+    "aisleId": "appliances",
+    "subcategory": "blenders",
+    "name": "Vortex Blender",
+    "brand": "Copperpot",
+    "description": "Crushes ice and frozen fruit in seconds.",
+    "priceCents": 8999,
+    "rating": 4.3,
+    "reviewCount": 432,
+    "specs": {
+      "power": "1100 W",
+      "jar": "64 oz"
+    },
+    "stock": 12,
+    "slot": {
+      "shelf": "2A",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "blender",
+    "color": "#dc2626"
+  },
+  {
+    "id": "ap-blender-02",
+    "aisleId": "appliances",
+    "subcategory": "blenders",
+    "name": "Vortex Go Blender",
+    "brand": "Copperpot",
+    "description": "Personal blender with a travel lid.",
+    "priceCents": 3499,
+    "rating": 4.1,
+    "reviewCount": 367,
+    "specs": {
+      "power": "300 W",
+      "jar": "18 oz"
+    },
+    "stock": 1,
+    "slot": {
+      "shelf": "2B",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "blender",
+    "color": "#10b981"
+  },
+  {
+    "id": "el-tv-01",
+    "aisleId": "electronics",
+    "subcategory": "TVs",
+    "name": "Lumen 65 OLED TV",
+    "brand": "Vantor",
+    "description": "OLED TV with deep blacks and a thin frame.",
+    "priceCents": 159900,
+    "rating": 4.8,
+    "reviewCount": 1210,
+    "specs": {
+      "size": "65 in",
+      "panel": "OLED",
+      "refresh": "120 Hz"
+    },
+    "stock": 4,
+    "slot": {
+      "shelf": "3A",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "tv",
+    "color": "#111318"
+  },
+  {
+    "id": "el-tv-02",
+    "aisleId": "electronics",
+    "subcategory": "TVs",
+    "name": "Lumen 55 LED TV",
+    "brand": "Vantor",
+    "description": "Bright 4K TV at a friendly price.",
+    "priceCents": 44900,
+    "rating": 4.2,
+    "reviewCount": 2044,
+    "specs": {
+      "size": "55 in",
+      "panel": "LED",
+      "refresh": "60 Hz"
+    },
+    "stock": 4,
+    "slot": {
+      "shelf": "3B",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "tv",
+    "color": "#111318"
+  },
+  {
+    "id": "el-laptop-01",
+    "aisleId": "electronics",
+    "subcategory": "laptops",
+    "name": "Featherbook 14 Laptop",
+    "brand": "Kestrel",
+    "description": "Light laptop with all-day battery life.",
+    "priceCents": 119900,
+    "rating": 4.7,
+    "reviewCount": 890,
+    "specs": {
+      "memory": "16 GB",
+      "storage": "512 GB",
+      "weight": "2.7 lb"
+    },
+    "stock": 9,
+    "slot": {
+      "shelf": "3A",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "laptop",
+    "color": "#b8bec9"
+  },
+  {
+    "id": "el-laptop-02",
+    "aisleId": "electronics",
+    "subcategory": "laptops",
+    "name": "Campus 15 Laptop",
+    "brand": "Kestrel",
+    "description": "Everyday laptop for notes and streaming.",
+    "priceCents": 44900,
+    "rating": 3.9,
+    "reviewCount": 1106,
+    "specs": {
+      "memory": "8 GB",
+      "storage": "256 GB",
+      "weight": "3.9 lb"
+    },
+    "stock": 9,
+    "slot": {
+      "shelf": "3B",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "laptop",
+    "color": "#334155"
+  },
+  {
+    "id": "el-tablet-01",
+    "aisleId": "electronics",
+    "subcategory": "tablets",
+    "name": "Slate 11 Tablet",
+    "brand": "Kestrel",
+    "description": "Sharp tablet with stylus support.",
+    "priceCents": 49900,
+    "rating": 4.6,
+    "reviewCount": 770,
+    "specs": {
+      "size": "11 in",
+      "storage": "128 GB"
+    },
+    "stock": 14,
+    "slot": {
+      "shelf": "3A",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "tablet",
+    "color": "#94a3b8"
+  },
+  {
+    "id": "el-tablet-02",
+    "aisleId": "electronics",
+    "subcategory": "tablets",
+    "name": "Slate 8 Tablet",
+    "brand": "Kestrel",
+    "description": "Pocketable tablet for reading and video.",
+    "priceCents": 17900,
+    "rating": 4,
+    "reviewCount": 640,
+    "specs": {
+      "size": "8 in",
+      "storage": "64 GB"
+    },
+    "stock": 16,
+    "slot": {
+      "shelf": "3B",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "tablet",
+    "color": "#f472b6"
+  },
+  {
+    "id": "el-headphones-01",
+    "aisleId": "electronics",
+    "subcategory": "headphones",
+    "name": "Hush Over-Ear Headphones",
+    "brand": "Ondine",
+    "description": "Noise-cancelling headphones for travel.",
+    "priceCents": 27900,
+    "rating": 4.7,
+    "reviewCount": 1975,
+    "specs": {
+      "battery": "38 hours",
+      "noiseCancelling": "Yes"
+    },
+    "stock": 12,
+    "slot": {
+      "shelf": "3A",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "headphones",
+    "color": "#e7dfd2"
+  },
+  {
+    "id": "el-headphones-02",
+    "aisleId": "electronics",
+    "subcategory": "headphones",
+    "name": "Hush Lite Headphones",
+    "brand": "Ondine",
+    "description": "Wireless headphones that fold flat.",
+    "priceCents": 7900,
+    "rating": 4.1,
+    "reviewCount": 812,
+    "specs": {
+      "battery": "50 hours",
+      "noiseCancelling": "No"
+    },
+    "stock": 12,
+    "slot": {
+      "shelf": "3B",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "headphones",
+    "color": "#3b82f6"
+  },
+  {
+    "id": "el-camera-01",
+    "aisleId": "electronics",
+    "subcategory": "cameras",
+    "name": "Fieldnote Mirrorless Camera",
+    "brand": "Ondine",
+    "description": "Compact mirrorless camera with a kit lens.",
+    "priceCents": 89900,
+    "rating": 4.6,
+    "reviewCount": 344,
+    "specs": {
+      "sensor": "24 MP",
+      "video": "4K 60"
+    },
+    "stock": 1,
+    "slot": {
+      "shelf": "3A",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "camera",
+    "color": "#1c1f26"
+  },
+  {
+    "id": "el-camera-02",
+    "aisleId": "electronics",
+    "subcategory": "cameras",
+    "name": "Snapdash Action Camera",
+    "brand": "Ondine",
+    "description": "Rugged camera for bikes and boards.",
+    "priceCents": 24900,
+    "rating": 4.2,
+    "reviewCount": 508,
+    "specs": {
+      "sensor": "12 MP",
+      "waterproof": "33 ft"
+    },
+    "stock": 0,
+    "slot": {
+      "shelf": "3B",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "camera",
+    "color": "#facc15"
+  },
+  {
+    "id": "el-speaker-01",
+    "aisleId": "electronics",
+    "subcategory": "speakers",
+    "name": "Boulder Bluetooth Speaker",
+    "brand": "Ondine",
+    "description": "Loud portable speaker that shrugs off rain.",
+    "priceCents": 12900,
+    "rating": 4.5,
+    "reviewCount": 1430,
+    "specs": {
+      "battery": "20 hours",
+      "waterproof": "Yes"
+    },
+    "stock": 16,
+    "slot": {
+      "shelf": "3A",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "speaker",
+    "color": "#2563eb"
+  },
+  {
+    "id": "el-speaker-02",
+    "aisleId": "electronics",
+    "subcategory": "speakers",
+    "name": "Pebble Bluetooth Speaker",
+    "brand": "Ondine",
+    "description": "Palm-sized speaker with a carry loop.",
+    "priceCents": 3900,
+    "rating": 4.2,
+    "reviewCount": 955,
+    "specs": {
+      "battery": "10 hours",
+      "waterproof": "Splash only"
+    },
+    "stock": 20,
+    "slot": {
+      "shelf": "3B",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "speaker",
+    "color": "#f97316"
+  },
+  {
+    "id": "of-printer-01",
+    "aisleId": "office-supplies",
+    "subcategory": "printers",
+    "name": "InkJoy All-in-One Printer",
+    "brand": "Paperwing",
+    "description": "Prints, scans and copies in color.",
+    "priceCents": 14999,
+    "rating": 4.1,
+    "reviewCount": 822,
+    "specs": {
+      "type": "Inkjet",
+      "scan": "Yes"
+    },
+    "stock": 6,
+    "slot": {
+      "shelf": "4A",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "printer",
+    "color": "#eceff3"
+  },
+  {
+    "id": "of-printer-02",
+    "aisleId": "office-supplies",
+    "subcategory": "printers",
+    "name": "LaserPoint Mono Printer",
+    "brand": "Paperwing",
+    "description": "Fast black-and-white laser printer.",
+    "priceCents": 19999,
+    "rating": 4.6,
+    "reviewCount": 604,
+    "specs": {
+      "type": "Laser",
+      "speed": "32 pages/min"
+    },
+    "stock": 6,
+    "slot": {
+      "shelf": "4B",
+      "bay": 6,
+      "level": 1
+    },
+    "model": "printer",
+    "color": "#3a3f4a"
+  },
+  {
+    "id": "of-paper-01",
+    "aisleId": "office-supplies",
+    "subcategory": "paper",
+    "name": "Everyday Copy Paper",
+    "brand": "Paperwing",
+    "description": "One ream of bright white letter paper.",
+    "priceCents": 899,
+    "rating": 4.5,
+    "reviewCount": 2100,
+    "specs": {
+      "sheets": 500,
+      "weight": "20 lb"
+    },
+    "stock": 40,
+    "slot": {
+      "shelf": "4A",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "paper",
+    "color": "#3b82f6"
+  },
+  {
+    "id": "of-paper-02",
+    "aisleId": "office-supplies",
+    "subcategory": "paper",
+    "name": "Recycled Copy Paper",
+    "brand": "Paperwing",
+    "description": "One ream made from recycled fiber.",
+    "priceCents": 1099,
+    "rating": 4.3,
+    "reviewCount": 730,
+    "specs": {
+      "sheets": 500,
+      "weight": "20 lb",
+      "recycled": "100%"
+    },
+    "stock": 40,
+    "slot": {
+      "shelf": "4B",
+      "bay": 5,
+      "level": 1
+    },
+    "model": "paper",
+    "color": "#22c55e"
+  },
+  {
+    "id": "of-pens-01",
+    "aisleId": "office-supplies",
+    "subcategory": "pens",
+    "name": "Glide Gel Pens, 12 Pack",
+    "brand": "Inkwell",
+    "description": "Smooth gel pens that dry quickly.",
+    "priceCents": 1499,
+    "rating": 4.7,
+    "reviewCount": 1655,
+    "specs": {
+      "tip": "0.7 mm",
+      "color": "Blue"
+    },
+    "stock": 36,
+    "slot": {
+      "shelf": "4A",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "pens",
+    "color": "#1d4ed8"
+  },
+  {
+    "id": "of-pens-02",
+    "aisleId": "office-supplies",
+    "subcategory": "pens",
+    "name": "Basic Ballpoint Pens, 12 Pack",
+    "brand": "Inkwell",
+    "description": "Simple ballpoints to share with the office.",
+    "priceCents": 399,
+    "rating": 3.9,
+    "reviewCount": 980,
+    "specs": {
+      "tip": "1.0 mm",
+      "color": "Black"
+    },
+    "stock": 36,
+    "slot": {
+      "shelf": "4B",
+      "bay": 4,
+      "level": 1
+    },
+    "model": "pens",
+    "color": "#111827"
+  },
+  {
+    "id": "of-chair-01",
+    "aisleId": "office-supplies",
+    "subcategory": "chairs",
+    "name": "Ridge Ergonomic Chair",
+    "brand": "Settle",
+    "description": "Mesh chair with adjustable arms and back.",
+    "priceCents": 32900,
+    "rating": 4.6,
+    "reviewCount": 713,
+    "specs": {
+      "lumbar": "Adjustable",
+      "capacity": "300 lb"
+    },
+    "stock": 3,
+    "slot": {
+      "shelf": "4A",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "chair",
+    "color": "#22252d"
+  },
+  {
+    "id": "of-chair-02",
+    "aisleId": "office-supplies",
+    "subcategory": "chairs",
+    "name": "Ridge Task Chair",
+    "brand": "Settle",
+    "description": "Compact chair for a home desk.",
+    "priceCents": 11900,
+    "rating": 3.8,
+    "reviewCount": 422,
+    "specs": {
+      "lumbar": "Fixed",
+      "capacity": "250 lb"
+    },
+    "stock": 3,
+    "slot": {
+      "shelf": "4B",
+      "bay": 3,
+      "level": 1
+    },
+    "model": "chair",
+    "color": "#c2410c"
+  },
+  {
+    "id": "of-lamp-01",
+    "aisleId": "office-supplies",
+    "subcategory": "desk lamps",
+    "name": "Halo LED Desk Lamp",
+    "brand": "Settle",
+    "description": "Dimmable lamp with a phone charging port.",
+    "priceCents": 5999,
+    "rating": 4.6,
+    "reviewCount": 538,
+    "specs": {
+      "brightness": "900 lm",
+      "charging": "USB-C"
+    },
+    "stock": 12,
+    "slot": {
+      "shelf": "4A",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "lamp",
+    "color": "#f8fafc"
+  },
+  {
+    "id": "of-lamp-02",
+    "aisleId": "office-supplies",
+    "subcategory": "desk lamps",
+    "name": "Halo Mini Desk Lamp",
+    "brand": "Settle",
+    "description": "Small lamp with a bendable neck.",
+    "priceCents": 1999,
+    "rating": 4,
+    "reviewCount": 311,
+    "specs": {
+      "brightness": "350 lm",
+      "power": "USB"
+    },
+    "stock": 1,
+    "slot": {
+      "shelf": "4B",
+      "bay": 2,
+      "level": 1
+    },
+    "model": "lamp",
+    "color": "#f97316"
+  },
+  {
+    "id": "of-keyboard-01",
+    "aisleId": "office-supplies",
+    "subcategory": "keyboards",
+    "name": "Quietkey Wireless Keyboard",
+    "brand": "Northbyte",
+    "description": "Low-profile keyboard made for shared offices.",
+    "priceCents": 6999,
+    "rating": 4.4,
+    "reviewCount": 867,
+    "specs": {
+      "layout": "Full size",
+      "battery": "12 months"
+    },
+    "stock": 14,
+    "slot": {
+      "shelf": "4A",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "keyboard",
+    "color": "#475569"
+  },
+  {
+    "id": "of-keyboard-02",
+    "aisleId": "office-supplies",
+    "subcategory": "keyboards",
+    "name": "Clackety Mechanical Keyboard",
+    "brand": "Northbyte",
+    "description": "Mechanical keyboard with swappable switches.",
+    "priceCents": 9999,
+    "rating": 4.7,
+    "reviewCount": 1022,
+    "specs": {
+      "layout": "75%",
+      "switches": "Tactile"
+    },
+    "stock": 0,
+    "slot": {
+      "shelf": "4B",
+      "bay": 1,
+      "level": 1
+    },
+    "model": "keyboard",
+    "color": "#ea580c"
+  }
+]

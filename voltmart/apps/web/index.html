@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoltMart</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="world" tabindex="0" aria-label="VoltMart store. Use W A S D to move and drag to look around."></canvas>
+
+  <div id="top">
+    <strong>VOLTMART</strong>
+    <span id="sim-label">Simulation: no real money</span>
+  </div>
+
+  <nav id="directory" aria-label="Walk to"></nav>
+  <canvas id="minimap" width="360" height="360" role="img" aria-label="Store map"></canvas>
+
+  <button id="cart-button" aria-haspopup="dialog"><span>Cart <kbd>C</kbd></span><b id="cart-count">0 items</b><b id="cart-subtotal">$0.00</b></button>
+
+  <div id="prompt" hidden></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <div id="help"><kbd>W A S D</kbd> move <kbd>Shift</kbd> jog <kbd>Drag</kbd> or <kbd>click</kbd> to look <kbd>E</kbd> inspect <kbd>C</kbd> cart <kbd>Esc</kbd> release mouse</div>
+
+  <dialog id="inspect" aria-labelledby="inspect-name">
+    <canvas id="preview" width="640" height="560" aria-hidden="true"></canvas>
+    <div class="body">
+      <p id="inspect-brand"></p>
+      <h2 id="inspect-name"></h2>
+      <p id="inspect-rating"></p>
+      <p id="inspect-description"></p>
+      <dl id="inspect-specs"></dl>
+      <div class="buy"><b id="inspect-price"></b><span id="inspect-stock"></span></div>
+      <div class="actions">
+        <button id="inspect-add" class="primary">Add to cart</button>
+        <button data-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="cart" aria-labelledby="cart-title">
+    <h2 id="cart-title">Cart</h2>
+    <ul id="cart-lines"></ul>
+    <dl id="cart-totals"></dl>
+    <p id="cart-note">Checkout isn't built yet, so the registers are closed.</p>
+    <div class="actions">
+      <button id="reset">Reset store</button>
+      <button data-close class="primary">Keep shopping</button>
+    </div>
+  </dialog>
+
+  <div id="loading">Opening the store</div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
