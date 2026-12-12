@@ -90,7 +90,8 @@ function receive(m: ServerMessage) {
     access = m
     applyAccess()
     hud.setAccess(m)
-  } else if (m.t === 'gifts') hud.setGifts(m.gifts)
+  } else if (m.t === 'scams') hud.setScams(m.reports)
+  else if (m.t === 'gifts') hud.setGifts(m.gifts)
   else if (m.t === 'cart') hud.setCart(m.cart)
   else if (m.t === 'agent') hud.setAgent(m)
   else if (m.t === 'goal') hud.setGoal(m)
@@ -127,7 +128,9 @@ let access: Extract<ServerMessage, { t: 'access' }> | null = null
 function applyAccess() {
   if (!store || !layout) return
   for (const a of layout.aisles) {
-    setAisleOpen(store.aisles, a.id, !access || access.unrestricted || access.allowed.includes(a.id))
+    // A badge may name an aisle by id or by number, so it survives a restock.
+    const open = !access || access.unrestricted || access.allowed.includes(a.id) || access.allowed.includes(String(a.number))
+    setAisleOpen(store.aisles, a.id, open)
   }
 }
 

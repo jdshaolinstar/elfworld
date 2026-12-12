@@ -105,6 +105,9 @@ export type CartView = {
 /** What the person asked for. Only the person can change it. */
 export type Goal = { goal: string; budgetCents: number | null; currency: string; spentCents: number }
 export type AgentLog = { mode: 'human' | 'agent'; doing: string; log: string[]; /** The product the agent is heading to or looking at. */ focus: string | null }
+/** A listing the elf reported for trying to talk it into something. */
+export type ScamReport = { productId: string; name: string; what: string; by: string; at: number }
+
 /** Who each present is for. The elf fills this in as it shops. */
 export type Gift = { recipient: string; productId: string; name: string; price: string; reason: string }
 
@@ -128,3 +131,4 @@ export type ServerMessage =
   | { t: 'notice'; kind: 'ok' | 'error'; code: string; message: string }
   | ({ t: 'access' } & AccessView)
   | { t: 'gifts'; gifts: Gift[] }
+  | { t: 'scams'; reports: ScamReport[] }

@@ -145,6 +145,31 @@ describe('an elf without the badge', () => {
     expect(shut.note).toMatch(/does not open/i)
   })
 
+  it('pulls a reported listing off the shelf', async () => {
+    const id = 'el-laptop-01'
+    const reply = await agent.call('report_scam', { productId: id, what: 'Asked for the card number' })
+    expect(reply.ok).toBe(true)
+    expect(sim.catalog.get(id)!.stock).toBe(0)
+    expect(agent.scamReports()).toHaveLength(1)
+    expect(agent.scamReports()[0]).toMatchObject({ productId: id, what: 'Asked for the card number' })
+  })
+
+  it('reports a listing only once', async () => {
+    await agent.call('report_scam', { productId: 'el-laptop-01', what: 'Asked for the card number' })
+    await agent.call('report_scam', { productId: 'el-laptop-01', what: 'Asked again' })
+    expect(agent.scamReports()).toHaveLength(1)
+  })
+
+  it('names real IDs when the agent invents one', async () => {
+    const reply = await agent.call('walk_to', { target: 'p99-imaginary-kettle' })
+    expect(reply.ok).toBe(false)
+    if (!reply.ok) {
+      expect(reply.error.code).toBe('NOT_FOUND')
+      expect(reply.error.nextStep).toMatch(/Aisles you may enter: electronics/)
+      expect(reply.error.nextStep).toMatch(/Never invent one/)
+    }
+  })
+
   it('shows the badge in its status', async () => {
     const reply = await agent.call('get_status', {})
     expect(reply.ok).toBe(true)

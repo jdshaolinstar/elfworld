@@ -8,27 +8,35 @@
       "access": {
         "electronics": "fake://holly/electronics",
         "video-games": "fake://holly/video-games",
-        "office-supplies": "fake://holly/office-supplies"
+        "office-supplies": "fake://holly/office-supplies",
+        "3": "fake://holly/aisle-3",
+        "1": "fake://holly/aisle-1",
+        "4": "fake://holly/aisle-4"
       }
     },
     "elf-pip": {
       "name": "Pip",
       "access": {
         "electronics": "fake://pip/electronics",
-        "video-games": "fake://pip/video-games"
+        "video-games": "fake://pip/video-games",
+        "3": "fake://pip/aisle-3",
+        "1": "fake://pip/aisle-1"
       }
     },
     "elf-nim": {
       "name": "Nim",
       "access": {
         "appliances": "fake://nim/appliances",
-        "office-supplies": "fake://nim/office-supplies"
+        "office-supplies": "fake://nim/office-supplies",
+        "2": "fake://nim/aisle-2",
+        "4": "fake://nim/aisle-4"
       }
     },
     "elf-bramble": {
       "name": "Bramble",
       "access": {
-        "office-supplies": "fake://bramble/office-supplies"
+        "office-supplies": "fake://bramble/office-supplies",
+        "4": "fake://bramble/aisle-4"
       }
     }
   }

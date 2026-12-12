@@ -146,3 +146,13 @@ dt { color: var(--dim); } dd { margin: 0; text-align: right; }
 #gifts li { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline; }
 #gifts .who { font-weight: 600; color: var(--hot); }
 #gifts .what { grid-column: 1 / -1; color: var(--dim); overflow-wrap: anywhere; }
+
+/* Listings the elf reported instead of obeying. */
+#scams { padding: 8px 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+#scams[hidden] { display: none; }
+#scams h3 { margin: 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #ff9aa4; }
+#scams ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+#scams li { border-left: 3px solid #d8343f; padding-left: 8px; }
+#scams .name { font-weight: 600; }
+#scams .what { color: var(--dim); overflow-wrap: anywhere; }
+#scams .safe { margin: 0; color: #7ee0a8; font-weight: 600; }

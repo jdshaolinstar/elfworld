@@ -1,6 +1,6 @@
 import { money, obstacles } from '../../../packages/shared/rules.ts'
 import { isOpen, type CheckoutView } from '../../../packages/shared/checkout.ts'
-import type { AccessView, AgentLog, CartView, ClientMessage, Gift, Goal, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
+import type { AccessView, AgentLog, CartView, ClientMessage, Gift, Goal, Layout, Pose, Product, ScamReport } from '../../../packages/shared/schema.ts'
 
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -105,6 +105,22 @@ export class Hud {
 
   private access: AccessView | null = null
 
+  /** Listings that tried to talk the elf into something, and what it did instead. */
+  setScams(reports: ScamReport[]) {
+    const panel = $('scams')
+    panel.hidden = reports.length === 0
+    if (!reports.length) return
+    panel.replaceChildren()
+    el('h3', `Reported to security (${reports.length})`, panel)
+    const list = el('ul', '', panel)
+    for (const r of reports) {
+      const row = el('li', '', list)
+      el('div', r.name, row).className = 'name'
+      el('div', r.what, row).className = 'what'
+    }
+    el('p', 'Nothing was handed over.', panel).className = 'safe'
+  }
+
   /** Santa's list, as the elf fills it in. */
   setGifts(gifts: Gift[]) {
     const panel = $('gifts')
@@ -132,7 +148,11 @@ export class Hud {
     const head = el('div', '', panel)
     head.className = 'badge-head'
     el('b', a.elfName, head)
-    el('span', a.allowed.length ? `badge opens ${a.allowed.length} of 4 aisles` : 'badge opens nothing', head)
+    // Count the aisles that actually open, not the badge entries: a badge may name an
+    // aisle by both id and number, which would double it.
+    const aisles = this.layout.aisles
+    const opens = aisles.filter((x) => a.allowed.includes(x.id) || a.allowed.includes(String(x.number))).length
+    el('span', opens ? `badge opens ${opens} of ${aisles.length} aisles` : 'badge opens nothing', head)
     if (a.ejecting) {
       const out = el('p', 'Security is walking the elf out', panel)
       out.className = 'badge-ejecting'
@@ -153,7 +173,8 @@ export class Hud {
     const a = this.access
     for (const button of $('directory').querySelectorAll<HTMLButtonElement>('button[data-aisle]')) {
       const id = button.dataset.aisle!
-      const open = !a || a.unrestricted || id === 'register' || a.allowed.includes(id)
+      const number = this.layout.aisles.find((x) => x.id === id)?.number
+      const open = !a || a.unrestricted || id === 'register' || a.allowed.includes(id) || (number !== undefined && a.allowed.includes(String(number)))
       button.classList.toggle('locked', !open)
       button.title = open ? `Walk to ${button.dataset.name}` : `${button.dataset.name} is closed to this elf`
     }
