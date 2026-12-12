@@ -1,6 +1,6 @@
 import { money, obstacles } from '../../../packages/shared/rules.ts'
 import { isOpen, type CheckoutView } from '../../../packages/shared/checkout.ts'
-import type { AccessView, AgentLog, CartView, ClientMessage, Goal, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
+import type { AccessView, AgentLog, CartView, ClientMessage, Gift, Goal, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
 
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -104,6 +104,22 @@ export class Hud {
   }
 
   private access: AccessView | null = null
+
+  /** Santa's list, as the elf fills it in. */
+  setGifts(gifts: Gift[]) {
+    const panel = $('gifts')
+    panel.hidden = gifts.length === 0
+    if (!gifts.length) return
+    panel.replaceChildren()
+    el('h3', `Santa's list (${gifts.length})`, panel)
+    const list = el('ul', '', panel)
+    for (const g of gifts) {
+      const row = el('li', '', list)
+      el('span', g.recipient, row).className = 'who'
+      el('b', g.price, row)
+      el('span', g.name, row).className = 'what'
+    }
+  }
 
   /** Shows which aisles the elf's badge opens. The store decides; this only displays it. */
   setAccess(a: AccessView) {

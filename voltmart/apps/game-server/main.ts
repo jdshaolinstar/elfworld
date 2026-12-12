@@ -110,11 +110,13 @@ const sendInit = (to: (m: ServerMessage) => void) => {
   to({ t: 'agent', ...agent.state() })
   to({ t: 'goal', ...checkouts.goal })
   to({ t: 'access', ...access.view() })
+  to({ t: 'gifts', gifts: agent.giftList() })
 }
 const checkoutMessage = (checkout: CheckoutView | null, fresh: boolean): ServerMessage => ({ t: 'checkout', checkout, fresh, approvalUrl: `http://127.0.0.1:${BROKER_PORT}` })
 checkouts.onChange = (c) => broadcast(checkoutMessage(c, true))
 checkouts.onPaid = () => sendInit(broadcast)
 agent.onLog = (state) => broadcast({ t: 'agent', ...state })
+agent.onGifts = (gifts) => broadcast({ t: 'gifts', gifts })
 access.onChange = (view) => broadcast({ t: 'access', ...view })
 access.onEject = (aisleId, reason) => broadcast({ t: 'notice', kind: 'error', code: 'EJECTED', message: `Security walked the elf out: ${reason}` })
 agent.onRestock = () => { pictures.clear(); sendInit(broadcast) }

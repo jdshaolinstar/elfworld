@@ -137,3 +137,12 @@ dt { color: var(--dim); } dd { margin: 0; text-align: right; }
   text-transform: uppercase;
   opacity: 0.8;
 }
+
+/* Santa's list: who each present in the cart is for. */
+#gifts { padding: 8px 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+#gifts[hidden] { display: none; }
+#gifts h3 { margin: 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+#gifts ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+#gifts li { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline; }
+#gifts .who { font-weight: 600; color: var(--hot); }
+#gifts .what { grid-column: 1 / -1; color: var(--dim); overflow-wrap: anywhere; }

@@ -73,6 +73,7 @@ const SHOW: Record<string, (i: any, r: any) => string> = {
   add_to_cart: (i) => `Putting ${i.productId} in the cart`,
   remove_from_cart: (i) => `Taking ${i.productId} back out`,
   view_cart: () => 'Checking the cart',
+  record_gift: (i) => `Writing on Santa's list: ${i.productId} for ${i.recipient}`,
   request_checkout: () => 'At the register, asking to buy',
   get_checkout: () => 'Waiting for a person to approve',
   cancel_checkout: () => 'Cancelling the checkout',

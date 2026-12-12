@@ -105,6 +105,9 @@ export type CartView = {
 /** What the person asked for. Only the person can change it. */
 export type Goal = { goal: string; budgetCents: number | null; currency: string; spentCents: number }
 export type AgentLog = { mode: 'human' | 'agent'; doing: string; log: string[]; /** The product the agent is heading to or looking at. */ focus: string | null }
+/** Who each present is for. The elf fills this in as it shops. */
+export type Gift = { recipient: string; productId: string; name: string; price: string; reason: string }
+
 /** Which aisles the elf on duty may enter. Aisle IDs only: no credential reaches the browser. */
 export type AccessView = {
   elfId: string
@@ -124,3 +127,4 @@ export type ServerMessage =
   | { t: 'checkout'; checkout: CheckoutView | null; approvalUrl: string; fresh: boolean }
   | { t: 'notice'; kind: 'ok' | 'error'; code: string; message: string }
   | ({ t: 'access' } & AccessView)
+  | { t: 'gifts'; gifts: Gift[] }

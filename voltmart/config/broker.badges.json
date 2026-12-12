@@ -3,6 +3,14 @@
   "fakeOutcome": "approve",
   "autoApproveUnderCents": 0,
   "badges": {
+    "elf-holly": {
+      "name": "Holly",
+      "access": {
+        "electronics": "fake://holly/electronics",
+        "video-games": "fake://holly/video-games",
+        "office-supplies": "fake://holly/office-supplies"
+      }
+    },
     "elf-pip": {
       "name": "Pip",
       "access": {

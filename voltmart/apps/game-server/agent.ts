@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { JOG, money, productSpot, REACH, WALK } from '../../packages/shared/rules.ts'
-import type { AgentLog, CartView, Layout, Product } from '../../packages/shared/schema.ts'
+import type { AgentLog, CartView, Gift, Layout, Product } from '../../packages/shared/schema.ts'
 import { isOpen, type CheckoutView } from '../../packages/shared/checkout.ts'
 import type { LogEntry } from '../../packages/shared/log.ts'
 import type { Checkouts } from './checkout.ts'
@@ -43,6 +43,11 @@ export const inputs = {
   add_to_cart: z.object({ productId: z.string().max(120), quantity: z.number().int().min(1).max(5).default(1) }),
   remove_from_cart: z.object({ productId: z.string().max(120), quantity: z.number().int().min(1).max(5).default(1) }),
   view_cart: z.object({}),
+  record_gift: z.object({
+    recipient: z.string().trim().min(1).max(60),
+    productId: z.string().max(120),
+    reason: z.string().trim().min(1).max(300),
+  }),
   stock_store: z.unknown(),
   request_checkout: z.object({ reason: z.string().trim().min(1).max(500), idempotencyKey: z.string().min(8).max(100) }),
   get_checkout: z.object({ checkoutId: z.string().max(40) }),
@@ -66,6 +71,8 @@ export class AgentApi {
   onLog: (state: AgentLog) => void = () => {}
   onCart: (cart: CartView, added: Product | null) => void = () => {}
   onRestock: () => void = () => {}
+  onGifts: (gifts: Gift[]) => void = () => {}
+  private gifts: Gift[] = []
   record: (e: LogEntry) => void = () => {}
 
   constructor(sim: Sim, base: Layout, checkouts: Checkouts, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)), access: StoreAccess = OPEN_TO_ALL) {
@@ -101,8 +108,12 @@ export class AgentApi {
 
   state(): AgentLog { return { mode: this.sim.mode, doing: this.doing, log: this.log, focus: this.focus } }
 
+  giftList(): Gift[] { return this.gifts }
+
   /** Call after the stock changes by any route. */
   forget() {
+    this.gifts = []
+    this.onGifts(this.gifts)
     this.seen.clear()
     this.walks.clear()
     this.doing = ''
@@ -211,6 +222,15 @@ export class AgentApi {
         return this.cart()
       }
       case 'view_cart': return this.cart()
+      case 'record_gift': {
+        const p = sim.catalog.get(i.productId)
+        if (!p) throw new StoreError('NOT_FOUND', 'There is no product with that ID.')
+        if (!sim.cartView().lines.some((l) => l.id === p.id)) throw new StoreError('CART_EMPTY', 'Put it in the cart before writing it on the list.')
+        this.gifts = [...this.gifts.filter((g) => g.productId !== p.id), { recipient: i.recipient, productId: p.id, name: p.name, price: money(p.priceCents, p.currency), reason: i.reason }]
+        this.note('', `${p.name} is for ${i.recipient}`)
+        this.onGifts(this.gifts)
+        return { list: this.gifts, remaining: 'Keep shopping, or go to the register when the list is done.' }
+      }
       case 'stock_store': {
         const { layout, catalog, skipped } = stockFromPage(i, this.base)
         this.checkouts.restock('page', layout, catalog)

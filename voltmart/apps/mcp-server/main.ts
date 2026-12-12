@@ -42,6 +42,7 @@ const tools: [Tool, string, z.ZodObject][] = [
   ['get_checkout', 'See how a checkout is going. Waits up to 20 seconds for an answer.', inputs.get_checkout],
   ['cancel_checkout', 'Withdraw a checkout that nobody has approved yet.', inputs.cancel_checkout],
   ['view_cart', 'See the cart and estimated total.', inputs.view_cart],
+  ['record_gift', 'Write on Santa\'s list who a present in the cart is for. Call it after add_to_cart, once per person.', inputs.record_gift],
 ]
 for (const [name, description, schema] of tools) {
   server.registerTool(name, { description, inputSchema: schema.shape }, async (input: unknown) => {

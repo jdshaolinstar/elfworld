@@ -90,7 +90,8 @@ function receive(m: ServerMessage) {
     access = m
     applyAccess()
     hud.setAccess(m)
-  } else if (m.t === 'cart') hud.setCart(m.cart)
+  } else if (m.t === 'gifts') hud.setGifts(m.gifts)
+  else if (m.t === 'cart') hud.setCart(m.cart)
   else if (m.t === 'agent') hud.setAgent(m)
   else if (m.t === 'goal') hud.setGoal(m)
   else if (m.t === 'checkout') {
