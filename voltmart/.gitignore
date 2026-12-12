@@ -2,3 +2,5 @@ node_modules
 dist
 .voltmart
 .env*
+config/broker.1password.json
+*.env

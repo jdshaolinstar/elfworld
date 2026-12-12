@@ -1,37 +1,53 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { spawn } from 'node:child_process'
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { createServer as createVite } from 'vite'
 import { WebSocketServer, type WebSocket } from 'ws'
+import type { CheckoutView } from '../../packages/shared/checkout.ts'
 import { ClientMessage, Layout, parseCatalog, type ServerMessage } from '../../packages/shared/schema.ts'
+import { logger } from '../../packages/shared/log.ts'
 import { AgentApi } from './agent.ts'
+import { HttpBroker } from './broker-client.ts'
+import { Checkouts } from './checkout.ts'
 import { Pictures } from './images.ts'
 import { Sim, StoreError } from './sim.ts'
 
+// Only the broker may hold the 1Password token.
+delete process.env.OP_SERVICE_ACCOUNT_TOKEN
+
 const PORT = Number(process.env.PORT ?? 5173)
+const BROKER_PORT = Number(process.env.BROKER_PORT ?? PORT + 1)
+const TEST = process.env.VOLTMART_TEST === '1'
 const TICK = 1 / 20
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const readJson = (name: string) => JSON.parse(readFileSync(`${root}data/${name}`, 'utf8'))
 
 const layout = Layout.parse(readJson('layout.json'))
 const catalog = parseCatalog(readJson('catalog.json'), layout)
-const sim = new Sim(layout, catalog)
+let seed = 7
+const sim = new Sim(layout, structuredClone(catalog), TEST ? () => (seed = (seed * 16807) % 2147483647) / 2147483647 : Math.random)
 
-const agent = new AgentApi(sim, layout)
+const starter = createHash('sha256').update(JSON.stringify([layout, catalog])).digest('hex')
+const data = `${root}.voltmart`
+mkdirSync(data, { recursive: true, mode: 0o700 })
+const log = logger(`${data}/store.log`)
+const checkouts = new Checkouts(sim, `${data}/store-${PORT}.db`, new HttpBroker(`${data}/broker-${BROKER_PORT}.json`), { testMode: TEST, log })
+checkouts.restore(starter)
+const agent = new AgentApi(sim, layout, checkouts)
+agent.record = log
 const pictures = new Pictures()
 
 // The MCP server reads this file to prove it runs as the same person on this computer.
 const key = randomBytes(32).toString('hex')
 const keyFile = `${root}.voltmart/agent-${PORT}.json`
-mkdirSync(`${root}.voltmart`, { recursive: true, mode: 0o700 })
-rmSync(keyFile, { force: true })
-writeFileSync(keyFile, JSON.stringify({ url: `http://127.0.0.1:${PORT}`, key }), { mode: 0o600 })
 
 const http = createServer()
 const vite = await createVite({
   root: `${root}apps/web`,
-  server: { middlewareMode: true, hmr: { server: http }, fs: { allow: [root] } },
+  server: { middlewareMode: true, hmr: { server: http }, // Never let a web page read keys or saved data.
+    fs: { strict: true, allow: [`${root}apps/web`, `${root}packages`, `${root}node_modules`] } },
 })
 http.on('request', (req, res) => {
   const path = req.url?.split('?')[0] ?? ''
@@ -89,7 +105,11 @@ const sendInit = (to: (m: ServerMessage) => void) => {
   to({ t: 'init', layout: sim.layout, catalog: [...sim.catalog.values()], npcs: sim.npcs.map((n) => ({ staff: n.staff })) })
   to({ t: 'cart', cart: sim.cartView() })
   to({ t: 'agent', ...agent.state() })
+  to({ t: 'goal', ...checkouts.goal })
 }
+const checkoutMessage = (checkout: CheckoutView | null, fresh: boolean): ServerMessage => ({ t: 'checkout', checkout, fresh, approvalUrl: `http://127.0.0.1:${BROKER_PORT}` })
+checkouts.onChange = (c) => broadcast(checkoutMessage(c, true))
+checkouts.onPaid = () => sendInit(broadcast)
 agent.onLog = (state) => broadcast({ t: 'agent', ...state })
 agent.onRestock = () => { pictures.clear(); sendInit(broadcast) }
 agent.onCart = (cart, added) => {
@@ -103,7 +123,12 @@ sim.onWalkEnd = (arrived) => {
 
 function connect(ws: WebSocket) {
   sendInit((m) => send(ws, m))
+  send(ws, checkoutMessage(checkouts.latest(), false))
   ws.on('close', () => { if (sim.mode === 'human') sim.setInput(0, 0, false) })
+  const refuse = (err: unknown) => {
+    if (!(err instanceof StoreError)) throw err
+    send(ws, { t: 'notice', kind: 'error', code: err.code, message: err.message })
+  }
   ws.on('message', (data) => {
     let msg: ClientMessage
     try {
@@ -116,7 +141,12 @@ function connect(ws: WebSocket) {
       else if (msg.t === 'mode') {
         sim.setMode(msg.mode)
         broadcast({ t: 'agent', ...agent.state() })
-      } else if (msg.t === 'walkTo' && sim.mode === 'agent') throw new StoreError('AGENT_IN_CONTROL', 'The agent is in control. Press Tab to take over.')
+      } else if (msg.t === 'goal') {
+        checkouts.setGoal(msg.goal.trim(), msg.budgetCents)
+        broadcast({ t: 'goal', ...checkouts.goal })
+      } else if (msg.t === 'checkout') checkouts.request('human', '', randomUUID()).catch(refuse)
+      else if (msg.t === 'cancelCheckout') checkouts.cancel(msg.id).catch(refuse)
+      else if (msg.t === 'walkTo' && sim.mode === 'agent') throw new StoreError('AGENT_IN_CONTROL', 'The agent is in control. Press Tab to take over.')
       else if (msg.t === 'walkTo') sim.walkTo(msg.target)
       else if (msg.t === 'add') {
         sim.add(msg.id, msg.quantity)
@@ -126,23 +156,38 @@ function connect(ws: WebSocket) {
         sim.remove(msg.id, msg.quantity)
         sendCart()
       } else {
-        sim.restock(layout, catalog)
+        checkouts.restock(starter, structuredClone(layout), structuredClone(catalog), true)
         agent.forget()
         agent.onRestock()
+        broadcast(checkoutMessage(null, false))
       }
-    } catch (err) {
-      if (!(err instanceof StoreError)) throw err
-      send(ws, { t: 'notice', kind: 'error', code: err.code, message: err.message })
-    }
+    } catch (err) { refuse(err) }
   })
 }
 
 let last = performance.now()
 setInterval(() => {
   const now = performance.now()
-  sim.tick(Math.min((now - last) / 1000, 0.15) || TICK)
+  for (let i = 0; i < (TEST ? 8 : 1); i++) sim.tick(Math.min((now - last) / 1000, 0.15) || TICK)
   last = now
   if (sockets.clients.size) broadcast({ t: 'state', ...sim.poses() })
 }, TICK * 1000)
 
-http.listen(PORT, '127.0.0.1', () => console.log(`VoltMart is open at http://localhost:${PORT}`))
+setInterval(() => { checkouts.sync().catch(() => {}) }, 500)
+
+if (!process.argv.includes('--no-broker')) {
+  const broker = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', `${root}apps/broker/main.ts`, '--with-store'], { stdio: ['pipe', 'inherit', 'inherit'], env: { ...process.env, BROKER_PORT: String(BROKER_PORT), STORE_PORT: String(PORT) } })
+  process.on('exit', () => broker.kill())
+}
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(0))
+
+http.on('error', (err: NodeJS.ErrnoException) => {
+  console.error(err.code === 'EADDRINUSE' ? `Port ${PORT} is already in use. Is the store already open?` : err.message)
+  process.exit(1)
+})
+http.listen(PORT, '127.0.0.1', () => {
+  // Only the copy that owns the port may replace the key.
+  rmSync(keyFile, { force: true })
+  writeFileSync(keyFile, JSON.stringify({ url: `http://127.0.0.1:${PORT}`, key }), { mode: 0o600 })
+  console.log(`VoltMart is open at http://localhost:${PORT}`)
+})

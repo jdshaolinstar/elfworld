@@ -22,12 +22,20 @@
 
   <section id="agent" aria-label="Agent">
     <button id="mode"><span id="mode-name">You are in control</span><span><span id="mode-switch">Hand to agent</span> <kbd>Tab</kbd></span></button>
+    <div id="goal"><p id="goal-text"></p><button id="goal-edit">Set goal</button></div>
     <p id="agent-doing"></p>
     <ul id="agent-log"></ul>
   </section>
 
+  <div id="checkout" role="status" hidden>
+    <p id="checkout-text"></p>
+    <div class="actions"><a id="checkout-link" class="primary">Review purchase</a><button id="checkout-cancel">Cancel</button></div>
+  </div>
+
   <div id="prompt" hidden></div>
   <div id="toasts" role="status" aria-live="polite"></div>
+
+  <div id="options"><button id="sound" aria-pressed="false">Sound off <kbd>M</kbd></button><button id="motion" aria-pressed="false">Reduce motion</button></div>
 
   <div id="help"><kbd>W A S D</kbd> move <kbd>Shift</kbd> jog <kbd>Drag</kbd> or <kbd>click</kbd> to look <kbd>E</kbd> inspect <kbd>C</kbd> cart <kbd>Esc</kbd> release mouse</div>
 
@@ -51,11 +59,34 @@
     <h2 id="cart-title">Cart</h2>
     <ul id="cart-lines"></ul>
     <dl id="cart-totals"></dl>
-    <p id="cart-note">Checkout isn't built yet, so the registers are closed.</p>
+    <p id="cart-note"></p>
     <div class="actions">
-      <button id="reset">Reset store</button>
-      <button data-close class="primary">Keep shopping</button>
+      <button id="buy" class="primary">Check out</button>
+      <button data-close>Keep shopping</button>
+      <button id="reset" class="quiet">Reset store</button>
     </div>
+  </dialog>
+
+  <dialog id="goal-dialog" aria-labelledby="goal-title">
+    <form method="dialog" id="goal-form">
+      <h2 id="goal-title">Shopping goal</h2>
+      <label for="goal-input">What should the agent look for?</label>
+      <textarea id="goal-input" rows="3" maxlength="300" placeholder="A gift for a home cook"></textarea>
+      <label for="budget-input">Budget with tax (optional)</label>
+      <input id="budget-input" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" />
+      <p>Saving starts the budget over. It covers all of the agent's purchases for this goal.</p>
+      <div class="actions"><button class="primary" value="save">Save goal</button><button type="button" data-close>Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="receipt" aria-labelledby="receipt-title">
+    <p id="receipt-label"></p>
+    <h2 id="receipt-title"></h2>
+    <p id="receipt-time"></p>
+    <ul id="receipt-lines"></ul>
+    <dl id="receipt-totals"></dl>
+    <p id="receipt-card"></p>
+    <div class="actions"><button data-close class="primary">Done</button></div>
   </dialog>
 
   <div id="loading">Opening the store</div>

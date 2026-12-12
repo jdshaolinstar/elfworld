@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node apps/game-server/main.ts",
+    "dev": "node --disable-warning=ExperimentalWarning apps/game-server/main.ts",
+    "dev:no-broker": "node --disable-warning=ExperimentalWarning apps/game-server/main.ts --no-broker",
+    "broker:1password": "node --disable-warning=ExperimentalWarning apps/broker/main.ts --config config/broker.1password.json",
     "test": "vitest run",
     "mcp": "node apps/mcp-server/main.ts",
     "stock": "node apps/game-server/stock-cli.ts",
@@ -20,5 +22,8 @@
     "vitest": "^4.1.12",
     "ws": "^8.23.2",
     "zod": "^4.6.7"
-  }
+  },
+  "workspaces": [
+    "apps/broker"
+  ]
 }

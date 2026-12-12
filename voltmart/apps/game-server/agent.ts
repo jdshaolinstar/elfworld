@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { JOG, money, productSpot, REACH, WALK } from '../../packages/shared/rules.ts'
 import type { AgentLog, CartView, Layout, Product } from '../../packages/shared/schema.ts'
+import { isOpen, type CheckoutView } from '../../packages/shared/checkout.ts'
+import type { LogEntry } from '../../packages/shared/log.ts'
+import type { Checkouts } from './checkout.ts'
 import { StoreError, type Sim, type Walk } from './sim.ts'
 import { StockingError, stockFromPage } from './stocking.ts'
 
@@ -12,6 +15,11 @@ const NEXT: Record<string, string> = {
   NOT_FOUND: 'Call get_directory for aisles, or use an ID from stock_store or look_around.',
   HUMAN_IN_CONTROL: 'Ask the person to press Tab in the store to hand over control.',
   PATH_BLOCKED: 'Call walk_to again, or choose another goal.',
+  NOT_AT_REGISTER: 'Call walk_to with target "register", then try again.',
+  CART_EMPTY: 'Add a product to the cart first.',
+  OVER_BUDGET: 'Remove something or choose cheaper products. Only the person can change the budget.',
+  CHECKOUT_IN_PROGRESS: 'Use get_checkout to see how it ends, or cancel_checkout.',
+  BROKER_UNAVAILABLE: 'Tell the person that checkout is not running.',
   OUT_OF_STOCK: 'Choose another product or a smaller quantity.',
 }
 
@@ -26,6 +34,9 @@ export const inputs = {
   remove_from_cart: z.object({ productId: z.string().max(120), quantity: z.number().int().min(1).max(5).default(1) }),
   view_cart: z.object({}),
   stock_store: z.unknown(),
+  request_checkout: z.object({ reason: z.string().trim().min(1).max(500), idempotencyKey: z.string().min(8).max(100) }),
+  get_checkout: z.object({ checkoutId: z.string().max(40) }),
+  cancel_checkout: z.object({ checkoutId: z.string().max(40) }),
 }
 export type Tool = keyof typeof inputs
 export type Result = { ok: true; result: unknown } | { ok: false; error: { code: string; message: string; nextStep?: string } }
@@ -34,6 +45,7 @@ export type Result = { ok: true; result: unknown } | { ok: false; error: { code:
 export class AgentApi {
   private sim: Sim
   private base: Layout
+  private checkouts: Checkouts
   private sleep: (ms: number) => Promise<void>
   private seen = new Set<string>()
   private walks = new Map<string, Walk>()
@@ -43,10 +55,12 @@ export class AgentApi {
   onLog: (state: AgentLog) => void = () => {}
   onCart: (cart: CartView, added: Product | null) => void = () => {}
   onRestock: () => void = () => {}
+  record: (e: LogEntry) => void = () => {}
 
-  constructor(sim: Sim, base: Layout, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))) {
+  constructor(sim: Sim, base: Layout, checkouts: Checkouts, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))) {
     this.sim = sim
     this.base = base
+    this.checkouts = checkouts
     this.sleep = sleep
   }
 
@@ -67,6 +81,13 @@ export class AgentApi {
   }
 
   async call(tool: string, input: unknown): Promise<Result> {
+    const reply = await this.attempt(tool, input)
+    const id = (reply.ok ? (reply.result as { checkoutId?: string })?.checkoutId : undefined)
+    this.record({ event: 'agent', tool: Object.hasOwn(inputs, tool) ? tool : 'unknown', code: reply.ok ? 'OK' : reply.error.code, checkoutId: id })
+    return reply
+  }
+
+  private async attempt(tool: string, input: unknown): Promise<Result> {
     if (!Object.hasOwn(inputs, tool)) return fail('NOT_FOUND', 'There is no tool with that name.')
     const parsed = inputs[tool as Tool].safeParse(input ?? {})
     if (!parsed.success) {
@@ -85,7 +106,7 @@ export class AgentApi {
 
   private async run(tool: Tool, i: any): Promise<unknown> {
     const { sim } = this
-    const acting = ['walk_to', 'inspect_product', 'add_to_cart', 'remove_from_cart'].includes(tool)
+    const acting = ['walk_to', 'inspect_product', 'add_to_cart', 'remove_from_cart', 'request_checkout', 'cancel_checkout'].includes(tool)
     if (acting && sim.mode !== 'agent') throw new StoreError('HUMAN_IN_CONTROL', 'A person is controlling the shopper.')
 
     switch (tool) {
@@ -100,7 +121,7 @@ export class AgentApi {
       case 'get_status': {
         const p = sim.player
         const aisle = sim.layout.aisles.find((a) => Math.abs(a.x - p.x) < sim.layout.shelf.offset && p.z < 2.4)
-        return { position: { x: round(p.x), y: 0, z: round(p.z) }, aisle: aisle?.name ?? null, control: sim.mode, moving: p.path.length > 0, cart: this.cart() }
+        return { position: { x: round(p.x), y: 0, z: round(p.z) }, aisle: aisle?.name ?? null, control: sim.mode, moving: p.path.length > 0, ...this.goal(), cart: this.cart() }
       }
       case 'look_around': return { products: this.look() }
       case 'walk_to': {
@@ -140,7 +161,7 @@ export class AgentApi {
       case 'view_cart': return this.cart()
       case 'stock_store': {
         const { layout, catalog, skipped } = stockFromPage(i, this.base)
-        sim.restock(layout, catalog)
+        this.checkouts.restock('page', layout, catalog)
         this.forget()
         this.onRestock()
         this.note('', `Stocked ${catalog.length} products from the page`)
@@ -155,7 +176,37 @@ export class AgentApi {
           skipped,
         }
       }
+      case 'request_checkout': {
+        this.note('Asking to buy the cart')
+        const c = await this.checkouts.request('agent', i.reason, i.idempotencyKey)
+        this.note('', `Requested checkout: ${money(c.totalCents, c.currency)}`)
+        return this.checkout(c)
+      }
+      case 'get_checkout': {
+        let c = this.checkouts.get(i.checkoutId)
+        for (let waited = 0; isOpen(c.status) && waited < WAIT_MS; waited += 50) {
+          await this.sleep(50)
+          c = this.checkouts.get(i.checkoutId)
+        }
+        return this.checkout(c)
+      }
+      case 'cancel_checkout': return this.checkout(await this.checkouts.cancel(i.checkoutId))
     }
+  }
+
+  private goal() {
+    const g = this.checkouts.goal
+    const show = (n: number) => money(n, g.currency)
+    return { shoppingGoal: g.goal || null, budget: g.budgetCents === null ? null : { total: show(g.budgetCents), spent: show(g.spentCents), left: show(g.budgetCents - g.spentCents) } }
+  }
+
+  private checkout(c: CheckoutView) {
+    const nextStep = {
+      awaiting_approval: 'A person has to approve this. Call get_checkout, which waits for an answer.', processing: 'Call get_checkout again.',
+      paid: undefined, denied: 'The person said no. Do not ask again unless they tell you to.', expired: 'Ask the person whether to try again.',
+      cancelled: undefined, failed: 'Nothing was charged. Tell the person what happened.',
+    }[c.status]
+    return { checkoutId: c.id, status: c.status, message: c.message, total: money(c.totalCents, c.currency), receipt: c.receipt, nextStep }
   }
 
   private async arrival(walk: Walk) {

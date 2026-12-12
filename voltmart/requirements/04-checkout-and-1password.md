@@ -37,9 +37,12 @@ Shopper agent <--receipt, last 4 digits-- Game server <-------+
 - **APPR-2 (Must)** The page needs an approval session. The broker prints a one-time code in its own terminal at startup, and the person enters it once.
 - **APPR-3 (Must)** The approval page and its endpoints are never exposed through the agent's tools. They reject requests from other origins.
 - **APPR-4 (Must)** The game HUD shows that approval is pending and links to the page.
+- **APPR-6 (Must)** After approving or denying, the person returns to the store, which shows the receipt or the reason it failed. The approval page always has a link back to the store.
 - **APPR-5 (Should)** An `autoApproveUnderCents` setting skips approval for small totals. It defaults to `0`, meaning off, and only the broker's config file can change it.
 
 ## 1Password setup
+
+For step-by-step instructions, see [the setup guide](../docs/1password-setup.md).
 
 This uses a [1Password service account](https://developer.1password.com/docs/service-accounts/get-started/) and the official [JavaScript SDK](https://github.com/1Password/onepassword-sdk-js). A person does this setup once, not the coding agent or the shopper agent.
 
@@ -77,7 +80,7 @@ The broker's config contains references, which are not secret values:
 }
 ```
 
-The coding agent must confirm the commands and SDK calls against current 1Password docs before finishing the setup guide.
+The SDK calls were checked against version 0.6 of the SDK. The commands follow the current docs but still need a run with a real account.
 
 ## Secret handling
 

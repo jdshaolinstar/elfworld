@@ -27,6 +27,7 @@ Open http://localhost:5173 in a desktop browser. Set `PORT` to use a different p
 | 5 | Walk to the registers |
 | E | Inspect the highlighted product |
 | C | Open the cart, or reset the store from there |
+| M | Sound on or off |
 | Tab | Hand control to the agent, or take it back |
 
 ## Stock it from a web page
@@ -43,10 +44,19 @@ The store sorts the products into aisles, gives each one a shelf position and sh
 
 `.mcp.json` connects Claude Code when you start it in this folder. Other MCP clients can run `node apps/mcp-server/main.ts`.
 
-1. Start the store and press Tab to hand over control.
-2. Ask the agent to shop, for example: "Open this gift page, stock the store from it and put the best mug under $20 in the cart."
+1. Start the store. Select **Set goal** to enter what to buy and a budget.
+2. Press Tab to hand over control.
+3. Tell the agent to check its goal and start shopping.
 
-The agent names a goal, such as a product, and the store does the walking. To read a shop page, the agent also needs a browser tool. It gets a script from `get_page_reader`, runs it in the page and sends the result to `stock_store`.
+The agent names a goal, such as a product, and the store does the walking. To stock the store from a shop page, the agent also needs a browser tool. It gets a script from `get_page_reader`, runs it in the page and sends the result to `stock_store`.
+
+For a real demo, give the agent only the VoltMart tools and a browser. With shell access it could get around the approval step.
+
+## Approve a purchase
+
+When the agent or you check out at the registers, the store shows **Review purchase**. The first time, enter the approval code from the terminal. After you approve or deny, it takes you back to the store. Only this page can approve, and the agent has no tool for it. Requests expire after 5 minutes.
+
+`npm run dev` pays with a fake test card. To read the card from 1Password instead, follow [the 1Password setup](docs/1password-setup.md).
 
 ## Change the starting stock
 
@@ -65,10 +75,15 @@ npm test
 npm run typecheck
 ```
 
-## Built so far
+## Saved data
 
-Built: the 3D store, movement, cart, stocking from page data, product images, and agent tools with automatic walking.
+Stock, orders and the budget are kept in `.voltmart`, which Git ignores. **Reset store** in the cart restores the starting stock and clears orders. To clear everything, stop the store and delete that folder.
 
-Not built: checkout, 1Password, budgets, saved orders and sound. See [requirements](requirements/README.md).
+`VOLTMART_TEST=1 npm run dev` runs walks eight times faster with repeatable shoppers. It doesn't work with 1Password.
 
-Differences from the requirements: the HUD uses plain TypeScript instead of React because it is only a few panels, and one process serves both the store logic and the web page.
+## Differences from the requirements
+
+- The HUD uses plain TypeScript instead of React because it is only a few panels.
+- One process serves both the store logic and the web page. Checkout is separate.
+
+See [requirements](requirements/README.md) for the full plan and [the checklist](requirements/06-build-plan-and-acceptance.md) for what still needs checking by hand.

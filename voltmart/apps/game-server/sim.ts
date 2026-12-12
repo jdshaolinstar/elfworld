@@ -24,6 +24,8 @@ export class Sim {
   player!: Walker
   npcs: Npc[] = []
   cart = new Map<string, number>()
+  /** Held for an open checkout. */
+  reserved = new Map<string, number>()
   private boxes: Box[]
   private finder: PathFinder
   private input = { x: 0, z: 0, jog: false }
@@ -132,6 +134,11 @@ export class Sim {
     }).sort((a, b) => a.distance - b.distance)
   }
 
+  distanceToRegister(): number {
+    const r = this.layout.registerStand
+    return Math.hypot(r.x - this.player.x, r.z - this.player.z)
+  }
+
   distanceTo(id: string): number {
     const spot = productSpot(this.layout, this.product(id))
     return Math.hypot(spot.x - this.player.x, spot.z - this.player.z)
@@ -147,11 +154,12 @@ export class Sim {
     const p = this.product(id)
     const d = this.distanceTo(id)
     if (d > REACH) throw new StoreError('TOO_FAR', `You are ${d.toFixed(1)} m away. Walk closer first.`)
-    if (p.stock === 0) throw new StoreError('OUT_OF_STOCK', `${p.name} is out of stock.`)
+    const free = p.stock - (this.reserved.get(id) ?? 0)
+    if (free <= 0) throw new StoreError('OUT_OF_STOCK', `${p.name} is out of stock.`)
     if (!Number.isInteger(quantity) || quantity < 1) throw new StoreError('INVALID_QUANTITY', 'Choose at least one.')
     const next = (this.cart.get(id) ?? 0) + quantity
     if (next > MAX_QUANTITY) throw new StoreError('INVALID_QUANTITY', `The limit is ${MAX_QUANTITY} per product.`)
-    if (next > p.stock) throw new StoreError('OUT_OF_STOCK', `Only ${p.stock} in stock.`)
+    if (next > free) throw new StoreError('OUT_OF_STOCK', p.stockAssumed ? 'There are not that many left.' : `Only ${free} in stock.`)
     this.cart.set(id, next)
   }
 

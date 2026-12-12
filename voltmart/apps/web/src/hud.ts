@@ -1,5 +1,6 @@
 import { money, obstacles } from '../../../packages/shared/rules.ts'
-import type { AgentLog, CartView, ClientMessage, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
+import { isOpen, type CheckoutView } from '../../../packages/shared/checkout.ts'
+import type { AgentLog, CartView, ClientMessage, Goal, Layout, Pose, Product } from '../../../packages/shared/schema.ts'
 
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -19,10 +20,21 @@ export class Hud {
     this.layout = layout
     this.send = send
     document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog')!.close() })
-    for (const id of ['inspect', 'cart']) $(id).addEventListener('close', () => { this.inspected = null; document.body.append($('toasts')); $('world').focus() })
+    for (const id of ['inspect', 'cart', 'goal-dialog', 'receipt']) $(id).addEventListener('close', () => { this.inspected = null; document.body.append($('toasts')); $('world').focus() })
     $('inspect-add').onclick = () => { if (this.inspected) send({ t: 'add', id: this.inspected.id, quantity: 1 }) }
     $('reset').onclick = () => { send({ t: 'reset' }); $<HTMLDialogElement>('cart').close() }
     $('cart-button').onclick = () => this.openCart()
+    $('buy').onclick = () => { send({ t: 'checkout' }); $<HTMLDialogElement>('cart').close() }
+    $('checkout-cancel').onclick = () => { if (this.checkout) send({ t: 'cancelCheckout', id: this.checkout.id }); $('world').focus() }
+    $('goal-edit').onclick = () => {
+      $<HTMLTextAreaElement>('goal-input').value = this.goal?.goal ?? ''
+      $<HTMLInputElement>('budget-input').value = this.goal?.budgetCents ? (this.goal.budgetCents / 100).toFixed(2) : ''
+      $<HTMLDialogElement>('goal-dialog').showModal()
+    }
+    $('goal-form').onsubmit = () => {
+      const budget = $<HTMLInputElement>('budget-input').valueAsNumber
+      send({ t: 'goal', goal: $<HTMLTextAreaElement>('goal-input').value, budgetCents: budget > 0 ? Math.round(budget * 100) : null })
+    }
     $('mode').onclick = () => { this.switchMode(); $('world').focus() }
   }
 
@@ -41,6 +53,54 @@ export class Hud {
     const list = $('agent-log')
     list.replaceChildren()
     for (const line of a.log) el('li', line, list)
+  }
+
+  private goal: Goal | null = null
+  setGoal(g: Goal) {
+    this.goal = g
+    const left = g.budgetCents === null ? '' : `${money(g.budgetCents - g.spentCents, g.currency)} left of ${money(g.budgetCents, g.currency)}`
+    $('goal-text').textContent = [g.goal, left].filter(Boolean).join(' · ') || 'No shopping goal yet'
+    $('goal-edit').textContent = g.goal || left ? 'Change' : 'Set goal'
+  }
+
+  checkout: CheckoutView | null = null
+  private cartCount = 0
+  /** `fresh` is false when this is only catching up after loading the page. */
+  setCheckout(c: CheckoutView | null, approvalUrl: string, fresh: boolean) {
+    this.checkout = c
+    const waiting = !!c && isOpen(c.status)
+    $('checkout').hidden = !waiting
+    if (c && waiting) {
+      $('checkout-text').textContent = c.status === 'processing' ? `Paying ${money(c.totalCents, c.currency)}` : `${c.by === 'agent' ? 'The agent wants' : 'You asked'} to spend ${money(c.totalCents, c.currency)}. It needs your approval.`
+      $<HTMLAnchorElement>('checkout-link').href = `${approvalUrl}/?from=store`
+      $('checkout-cancel').hidden = c.status === 'processing'
+    }
+    if (!c || !fresh || waiting) return
+    if (c.status === 'paid') this.showReceipt(c)
+    else this.toast(c.status === 'denied' ? 'Purchase denied. Nothing was charged.' : `${c.message} Nothing was charged.`.replace('Nothing was charged. Nothing', 'Nothing'), c.status === 'failed')
+  }
+
+  private showReceipt(c: CheckoutView) {
+    const r = c.receipt!
+    for (const d of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) d.close()
+    document.exitPointerLock?.()
+    $('receipt-label').textContent = r.label
+    $('receipt-title').textContent = `Receipt ${r.number}`
+    $('receipt-time').textContent = new Date(r.paidAt).toLocaleString()
+    $('receipt-lines').replaceChildren()
+    for (const i of c.items) {
+      const li = el('li', '', $('receipt-lines'))
+      el('span', i.quantity > 1 ? `${i.name} × ${i.quantity}` : i.name, li)
+      el('span', money(i.totalCents, c.currency), li)
+    }
+    this.totals($('receipt-totals'), c)
+    $('receipt-card').textContent = `${r.cardBrand} test card ending ${r.cardLast4}`
+    $<HTMLDialogElement>('receipt').showModal()
+  }
+
+  private totals(box: HTMLElement, c: { subtotalCents: number; taxCents: number; totalCents: number; currency: string }) {
+    box.replaceChildren()
+    for (const [k, v] of [['Subtotal', c.subtotalCents], ['Tax', c.taxCents], ['Total', c.totalCents]] as const) { el('dt', k, box); el('dd', money(v, c.currency), box) }
   }
 
   setStore(layout: Layout, catalog: Product[]) {
@@ -63,9 +123,15 @@ export class Hud {
 
   get open() { return !!document.querySelector('dialog[open]') }
 
+  atRegister: () => boolean = () => false
+
   openCart() {
     if (this.open) return
     document.exitPointerLock?.()
+    const there = this.atRegister()
+    const waiting = !!this.checkout && isOpen(this.checkout.status)
+    $<HTMLButtonElement>('buy').disabled = !there || waiting || !this.cartCount
+    $('cart-note').textContent = waiting ? 'A purchase is already waiting for approval.' : !this.cartCount || there ? '' : 'Walk to the registers to check out. Press 5 to go there.'
     $<HTMLDialogElement>('cart').showModal()
   }
 
@@ -91,6 +157,7 @@ export class Hud {
   }
 
   setCart(cart: CartView) {
+    this.cartCount = cart.count
     $('cart-count').textContent = `${cart.count} ${cart.count === 1 ? 'item' : 'items'}`
     $('cart-subtotal').textContent = money(cart.subtotalCents, cart.currency)
     const list = $('cart-lines')
@@ -104,9 +171,7 @@ export class Hud {
       button.setAttribute('aria-label', `Remove one ${line.name}`)
       button.onclick = () => this.send({ t: 'remove', id: line.id, quantity: 1 })
     }
-    const totals = $('cart-totals')
-    totals.replaceChildren()
-    for (const [k, v] of [['Subtotal', cart.subtotalCents], ['Tax', cart.taxCents], ['Total', cart.totalCents]] as const) { el('dt', k, totals); el('dd', money(v, cart.currency), totals) }
+    this.totals($('cart-totals'), cart)
   }
 
   prompt(p: Product | null) {

@@ -1,0 +1,27 @@
+:root { font: 16px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif; color: #f5f3ff; background: #120e22; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; }
+header strong { font-size: 22px; font-style: italic; font-weight: 800; }
+#time, #source, #simulation { color: #b9b6cc; font-size: 14px; }
+header a { color: #ffcf4a; padding: 6px 0; }
+main { width: min(520px, 100%); margin: 6vh auto 0; padding: 0 24px 40px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+p { margin: 8px 0; }
+blockquote { margin: 16px 0; padding: 12px 16px; background: #221b3e; border-radius: 8px; overflow-wrap: anywhere; }
+blockquote:empty { display: none; }
+ul { list-style: none; padding: 0; margin: 20px 0 0; max-height: 40vh; overflow: auto; }
+li, dl div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-top: 1px solid #ffffff24; font-variant-numeric: tabular-nums; }
+li span { overflow-wrap: anywhere; }
+dl { margin: 0 0 22px; } dd { margin: 0; }
+dl div:last-child { font-size: 22px; font-weight: 700; }
+.row { display: flex; gap: 12px; margin: 12px 0; }
+label { display: block; margin-top: 20px; }
+input, button { font: inherit; color: inherit; padding: 12px 18px; border-radius: 8px; border: 1px solid #ffffff3a; background: #ffffff14; }
+input { width: 160px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+.yes { background: #ffcf4a; border-color: #ffcf4a; color: #221a00; font-weight: 700; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#message:not(:empty) { margin-top: 20px; font-weight: 600; }

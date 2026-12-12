@@ -5,9 +5,11 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { obstacles, productSpot, REACH, type Box } from '../../../packages/shared/rules.ts'
+import { isOpen } from '../../../packages/shared/checkout.ts'
 import type { ClientMessage, Layout, Pose, Product, ServerMessage } from '../../../packages/shared/schema.ts'
 import { $, Hud } from './hud.ts'
 import { Person } from './people.ts'
+import { Sound } from './sound.ts'
 import { buildStore, disposeStore } from './store.ts'
 
 const canvas = $<HTMLCanvasElement>('world')
@@ -39,6 +41,8 @@ addEventListener('resize', resize)
 resize()
 
 // --- Connection ---
+let returning = new URLSearchParams(location.search).get('checkout')
+if (returning) history.replaceState(null, '', location.pathname)
 let socket: WebSocket
 const send = (m: ClientMessage) => { if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(m)) }
 
@@ -84,6 +88,16 @@ function receive(m: ServerMessage) {
     $('loading').classList.add('done')
   } else if (m.t === 'cart') hud.setCart(m.cart)
   else if (m.t === 'agent') hud.setAgent(m)
+  else if (m.t === 'goal') hud.setGoal(m)
+  else if (m.t === 'checkout') {
+    // Coming back from the approval page counts as news, so the receipt or the refusal is shown.
+    if (returning && m.checkout?.id === returning && !isOpen(m.checkout.status)) {
+      m.fresh = true
+      returning = null
+    }
+    hud.setCheckout(m.checkout, m.approvalUrl, m.fresh)
+    if (m.fresh && m.checkout?.status === 'paid') sound.register()
+  }
   else if (m.t === 'notice') {
     if (m.code === 'ADDED') {
       me.person.reach()
@@ -102,6 +116,8 @@ function receive(m: ServerMessage) {
 }
 
 function restock(next: Layout, catalog: Product[]) {
+  // Selling something changes only the stock, so leave the camera where it is.
+  const sameStore = products.length === catalog.length && products.every((p, i) => p.id === catalog[i]!.id)
   layout = next
   products = catalog
   boxes = obstacles(next)
@@ -110,18 +126,20 @@ function restock(next: Layout, catalog: Product[]) {
   scene.add(room)
   store = buildStore(room, next, catalog)
   hud.setStore(next, catalog)
-  yaw = 0
+  if (!sameStore) yaw = 0
 }
 
 function open(m: Extract<ServerMessage, { t: 'init' }>) {
   layout = m.layout
   hud = new Hud(layout, send)
+  hud.atRegister = () => Math.hypot(me.now[0] - layout!.registerStand.x, me.now[1] - layout!.registerStand.z) < 2.4
   const add = (person: Person): Moving => {
     scene.add(person.root)
     const start: Pose = [layout!.spawn.x, layout!.spawn.z, Math.PI, 0]
     return { person, from: start, to: start, now: start }
   }
   me = add(new Person({ skin: '#b97a56', hair: '#1d1512', top: '#f0627e', legs: '#27304a', shoes: '#f4efe6', pack: '#2b2350' }))
+  me.person.onStep = (fast) => sound.step(fast)
   const skins = ['#8d5a3b', '#e3b08c', '#5d3a28', '#c98f67', '#f0c8a8', '#a86f4b', '#d9a27c']
   const tops = ['#e9b949', '#4f8f8b', '#d8d3e4', '#7b5ea7', '#c2543d']
   const pants = ['#3b4252', '#2f2a26', '#50627d', '#6b5b4b', '#23283a']
@@ -132,6 +150,19 @@ function open(m: Extract<ServerMessage, { t: 'init' }>) {
   })))
   Object.assign(window, { volt: { renderer, scene, get fps() { return fps }, get quality() { return quality }, get me() { return me.now }, look(y: number, p: number) { yaw = y; pitch = p } } })
 }
+
+// --- Options ---
+const sound = new Sound()
+function toggleSound() {
+  const on = sound.toggle()
+  $('sound').setAttribute('aria-pressed', String(on))
+  $('sound').firstChild!.textContent = on ? 'Sound on ' : 'Sound off '
+}
+$('sound').onclick = () => { toggleSound(); canvas.focus() }
+let calm = (localStorage.getItem('voltmart-calm') ?? String(matchMedia('(prefers-reduced-motion: reduce)').matches)) === 'true'
+const showCalm = () => { $('motion').setAttribute('aria-pressed', String(calm)); document.documentElement.classList.toggle('calm', calm) }
+$('motion').onclick = () => { calm = !calm; localStorage.setItem('voltmart-calm', String(calm)); showCalm(); canvas.focus() }
+showCalm()
 
 // --- Controls ---
 const keys = new Set<string>()
@@ -150,6 +181,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return
   if (hud.mode === 'agent' && /^(Key[WASD]|Arrow)/.test(e.code)) hud.toast('The agent is in control. Press Tab to take over.')
   if (e.code === 'KeyE' && aimed) { e.preventDefault(); hud.inspect(aimed); keys.clear() }
+  else if (e.code === 'KeyM') toggleSound()
   else if (e.code === 'KeyC') { e.preventDefault(); hud.openCart(); keys.clear() }
   else if (/^Digit[1-5]$/.test(e.code) && !onButton) send({ t: 'walkTo', target: layout.aisles[Number(e.code[5]) - 1]?.id ?? 'register' })
 })
@@ -292,7 +324,7 @@ function drawPreview(time: number) {
     preview.camera.lookAt(0, 0, 0)
     preview.id = p.id
   }
-  preview.mesh!.rotation.y = Math.sin(time * 0.6) * 0.9
+  preview.mesh!.rotation.y = calm ? 0.45 : Math.sin(time * 0.6) * 0.9
   preview.renderer.render(preview.scene, preview.camera)
 }
 
@@ -321,8 +353,8 @@ renderer.setAnimationLoop((time) => {
   // Swing the camera behind the shopper during automatic walks.
   if (path.length && !wasWalking) follow = true
   wasWalking = path.length > 0
-  if (follow) yaw = turnTo(yaw, me.now[2] + Math.PI, 1 - Math.exp(-dt * 2.2))
-  store.featured.rotation.y = time / 4000
+  if (follow) yaw = turnTo(yaw, me.now[2] + Math.PI, 1 - Math.exp(-dt * (calm ? 0.9 : 2.2)))
+  if (!calm) store.featured.rotation.y = time / 4000
   pick()
   placeCamera(dt)
   composer.render(dt)

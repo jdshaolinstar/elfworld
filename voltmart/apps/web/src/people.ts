@@ -26,9 +26,11 @@ export class Person {
   private elbows: THREE.Group[] = []
   private torso: THREE.Group
   private head: THREE.Group
+  private foot = false
   private phase = Math.random() * 6
   private speed = 0
   private reachLeft = 0
+  onStep: ((fast: boolean) => void) | null = null
 
   constructor(look: Look) {
     this.root.add(this.body)
@@ -70,6 +72,9 @@ export class Person {
     const run = Math.min(Math.max((v - 1.6) / 1.9, 0), 1)
     this.phase += dt * (move > 0.05 ? 3.2 + v * 2.3 : 1.4)
     const sin = Math.sin(this.phase)
+    const foot = sin > 0
+    if (foot !== this.foot && move > 0.3) this.onStep?.(run > 0.4)
+    this.foot = foot
     const breathe = Math.sin(this.phase) * 0.012 * (1 - move)
     this.body.position.y = Math.abs(Math.cos(this.phase)) * (0.025 + run * 0.045) * move - 0.015 * move
     this.torso.rotation.x = 0.03 + run * 0.16 + breathe

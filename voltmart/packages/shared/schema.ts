@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { CheckoutView } from './checkout.ts'
 
 const point = z.object({ x: z.number(), z: z.number() })
 
@@ -83,6 +84,9 @@ export const ClientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('add'), id: z.string().max(80), quantity: z.number().int() }),
   z.object({ t: z.literal('remove'), id: z.string().max(80), quantity: z.number().int() }),
   z.object({ t: z.literal('reset') }),
+  z.object({ t: z.literal('goal'), goal: z.string().max(300), budgetCents: z.number().int().positive().max(100_000_000).nullable() }),
+  z.object({ t: z.literal('checkout') }),
+  z.object({ t: z.literal('cancelCheckout'), id: z.string().max(40) }),
   z.object({ t: z.literal('mode'), mode: z.enum(['human', 'agent']) }),
 ])
 export type ClientMessage = z.infer<typeof ClientMessage>
@@ -97,10 +101,14 @@ export type CartView = {
   totalCents: number
   currency: string
 }
+/** What the person asked for. Only the person can change it. */
+export type Goal = { goal: string; budgetCents: number | null; currency: string; spentCents: number }
 export type AgentLog = { mode: 'human' | 'agent'; doing: string; log: string[]; /** The product the agent is heading to or looking at. */ focus: string | null }
 export type ServerMessage =
   | { t: 'init'; layout: Layout; catalog: Product[]; npcs: { staff: boolean }[] }
   | { t: 'state'; player: Pose; npcs: Pose[]; path: { x: number; z: number }[] }
   | { t: 'cart'; cart: CartView }
   | ({ t: 'agent' } & AgentLog)
+  | ({ t: 'goal' } & Goal)
+  | { t: 'checkout'; checkout: CheckoutView | null; approvalUrl: string; fresh: boolean }
   | { t: 'notice'; kind: 'ok' | 'error'; code: string; message: string }

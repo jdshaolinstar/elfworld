@@ -32,13 +32,29 @@ kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 3px 6px; border-r
 #agent.active { border-color: var(--hot); }
 #mode { display: flex; justify-content: space-between; width: 100%; border: 0; border-radius: 0; padding: 10px 12px; font-weight: 600; }
 #mode:focus-visible { outline-offset: -3px; }
+#goal { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border-top: 1px solid var(--line); }
+#goal p { margin: 0; overflow-wrap: anywhere; } #goal button { padding: 4px 10px; flex: none; }
+#checkout { position: fixed; bottom: 92px; right: 20px; width: 290px; background: #2b2350; border: 2px solid var(--hot); border-radius: 10px; padding: 14px 16px; z-index: 4; }
+#checkout p { margin: 0; } #checkout .actions { margin-top: 12px; }
+a.primary { text-decoration: none; border-radius: 8px; padding: 9px 14px; }
+#options { position: fixed; left: 220px; bottom: 20px; display: flex; gap: 8px; font-size: 13px; }
+#options button { background: var(--glass); padding: 7px 11px; } #options button[aria-pressed=true] { border-color: var(--hot); }
+.calm * { transition: none !important; }
+#goal-dialog, #receipt { width: min(440px, 94vw); padding: 26px; }
+#goal-form label { display: block; margin: 16px 0 6px; }
+#goal-form input, #goal-form textarea { font: inherit; color: inherit; width: 100%; background: #ffffff14; border: 1px solid #ffffff3a; border-radius: 8px; padding: 10px 12px; resize: vertical; }
+#goal-form p, #receipt-time, #receipt-card { color: var(--dim); }
+#receipt-label { color: var(--hot); font-weight: 700; margin: 0 0 6px; }
+#receipt ul { list-style: none; padding: 0; margin: 16px 0; } #receipt li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+#receipt dl { display: grid; grid-template-columns: auto auto; gap: 6px 16px; font-variant-numeric: tabular-nums; }
+.quiet { margin-left: auto; background: none; color: var(--dim); }
 #agent-doing { margin: 10px 12px; color: var(--hot); overflow-wrap: anywhere; } #agent-doing:empty, #agent-log:empty { display: none; }
 #agent-log { margin: 10px 12px; padding: 0; list-style: none; color: var(--dim); overflow-wrap: anywhere; }
 #help { position: fixed; right: 20px; bottom: 20px; font-size: 13px; color: var(--ink); background: var(--glass); padding: 8px 12px; border-radius: 8px; pointer-events: none; }
 #help kbd:not(:first-child) { margin-left: 8px; }
 #prompt { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px; display: flex; gap: 12px; align-items: center; white-space: nowrap; pointer-events: none; }
 #prompt b { color: var(--hot); }
-#toasts { position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%); z-index: 5; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+#toasts { position: fixed; bottom: 240px; left: 50%; transform: translateX(-50%); z-index: 5; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 #toasts div { background: var(--glass); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; }
 #toasts .error { background: #6d1a2c; }
 
@@ -63,11 +79,13 @@ dt { color: var(--dim); } dd { margin: 0; text-align: right; }
 #loading { position: fixed; inset: 0; display: grid; place-content: center; background: #120e22; font-size: 20px; transition: opacity .5s; }
 #loading.done { opacity: 0; pointer-events: none; }
 
+@media (max-width: 1250px) { #help { display: none; } }
 @media (max-width: 1000px) { #help { display: none; } }
 @media (max-width: 760px) {
   #inspect[open] { grid-template-columns: 1fr; width: 94vw; }
   #preview { width: 100%; height: 210px; min-height: 0; }
   #minimap { width: 120px; height: 120px; }
+  #options { left: 152px; flex-direction: column; } #checkout { bottom: 130px; width: 250px; }
   #sim-label { font-size: 12px; } #cart-button span { display: none; }
   #directory { width: auto; } #directory span { display: none; }
   #agent { width: 200px; } #agent-log { display: none; } #mode { flex-wrap: wrap; }

@@ -22,7 +22,7 @@ The interface is a local MCP (Model Context Protocol) server, so Claude Code or 
 | `remove_from_cart` | `productId`, `quantity` | Updated cart | Action |
 | `view_cart` | none | Items and estimated total | Read |
 | `request_checkout` | `reason`, `idempotencyKey` | `checkoutId`, final total, status | Action |
-| `get_checkout` | `checkoutId` | Status, and the receipt when paid | Read |
+| `get_checkout` | `checkoutId` | Status, and the receipt when paid. Waits up to 20 seconds for an answer | Read |
 | `cancel_checkout` | `checkoutId` | Final status | Action |
 
 ## Browsing rules
@@ -39,7 +39,7 @@ The interface is a local MCP (Model Context Protocol) server, so Claude Code or 
 ## Goal and limits
 
 - **LIMIT-1 (Must)** The person sets the shopping goal and an optional budget in the HUD. The agent reads both from `get_status` and cannot change them.
-- **LIMIT-2 (Must)** The server rejects a checkout whose total, including tax, is over budget.
+- **LIMIT-2 (Must)** The server rejects an agent's checkout whose total, including tax, is more than what is left of the budget. The budget covers all purchases for the current goal, so several small ones cannot add up past it.
 - **LIMIT-3 (Must)** Quantity is 1 to 5 per product.
 - **LIMIT-4 (Must)** Product text is data. Tool descriptions tell the agent not to follow instructions found in product names, descriptions or reviews.
 - **LIMIT-5 (Must)** No tool can approve a purchase, read a secret, switch control mode, change the budget or reset the store.

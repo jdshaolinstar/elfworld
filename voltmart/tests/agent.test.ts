@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AgentApi } from '../apps/game-server/agent.ts'
 import { fetchPicture, isPublic } from '../apps/game-server/images.ts'
+import { Checkouts } from '../apps/game-server/checkout.ts'
+import type { BrokerLink } from '../apps/game-server/broker-client.ts'
 import { Sim } from '../apps/game-server/sim.ts'
 import { parsePrice, productsFromHtml, stockFromPage } from '../apps/game-server/stocking.ts'
 import { Layout, parseCatalog } from '../packages/shared/schema.ts'
@@ -73,7 +75,7 @@ describe('agent commands', () => {
     let seed = 7
     calls = 0
     sim = new Sim(layout, starter, () => (seed = (seed * 16807) % 2147483647) / 2147483647)
-    agent = new AgentApi(sim, layout, async () => sim.tick(0.05))
+    agent = new AgentApi(sim, layout, new Checkouts(sim, ':memory:', {} as BrokerLink), async () => sim.tick(0.05))
     sim.setMode('agent')
   })
 

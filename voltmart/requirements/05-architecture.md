@@ -20,6 +20,7 @@ Web client <--WebSocket--> Game server <--local HTTP--> Checkout broker --> 1Pas
 - **ARCH-2 (Must)** Human and agent commands go through the same rules for movement, distance, stock and cart.
 - **ARCH-3 (Must)** The simulation runs on the server without a browser, so the agent can shop and tests can run headlessly.
 - **ARCH-4 (Must)** Every service listens on `127.0.0.1` only.
+- **ARCH-7 (Must)** The web server never serves keys, saved data or config files.
 - **ARCH-5 (Must)** The game server and broker authenticate to each other with a random key created at startup. The MCP server has its own separate key, which the broker rejects.
 - **ARCH-6 (Must)** Human-only commands, such as switching control, setting the budget or resetting, are rejected when they come from the MCP server.
 
